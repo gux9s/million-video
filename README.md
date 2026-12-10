@@ -1,27 +1,27 @@
 # MILLION VIDEO — Storyworld
 
-Новый оригинальный гибридный стиль для широкой аудитории: рисованные герои, объёмный мир, ясные истории и кинематографичные переходы. Темы прежние — удивительные реальные истории, исторические события, легенды и what-if с явной маркировкой вымысла.
+Оригинальная рисованная анимация 2D/2.5D для массовой аудитории: удивительные реальные истории, исторические события, легенды и явно обозначенные what-if.
 
-- [Мастер-скилл](skills/million-story/SKILL.md) · [Визуальная айдентика](skills/million-story/STYLE.md)
-- Существующий Skia-движок и команда cel-short сохранены.
-- Three.js/Remotion — дополнительный локальный движок из предоставленного архива. Для работы нужны зависимости и отсутствующие в архиве CC0-модели. Приватные исследования не включены в публичный репозиторий.
+- [Мастер-скилл](skills/million-story/SKILL.md) · [Стиль](skills/million-story/STYLE.md) · [Редактор историй](skills/million-story/STORY.md)
+- Skia для рисованной актёрской игры, Three.js для многослойной анимации и параллакса. **Без Blender, GLB и внешних 3D-моделей.**
+- [Опциональный Three.js renderer](skills/million-story/three/README.md): рисованные SVG/PNG на плоских слоях, программная камера и движение.
+- Исходный cel-short сохранён. Лицензия MIT и исходное авторство сохранены.
 
 ## Новый режим
 
-После установки плагина в Claude Code:
 ```text
 /kylo-cel-shorts:million-story Сделай историю на 70 секунд о том, как человек продал Эйфелеву башню. Стиль MILLION, английская озвучка.
 ```
 
-Из корня репозитория:
 ```bash
 python3 skills/million-story/pipeline.py init shorts/my-story
-python3 skills/million-story/pipeline.py import3d "/path/to/Мультики_Claude.zip" .million-local/three
-# Заполнить manifest.json, подготовить voice/words и отрендерить отдельные планы.
+# Подготовить story.json, FACTS.md, сценарий, озвучку и планы.
+python3 skills/million-story/story_check.py shorts/my-story/story.json
 python3 skills/million-story/pipeline.py check shorts/my-story/manifest.json --media
 python3 skills/million-story/pipeline.py assemble shorts/my-story/manifest.json --audio shorts/my-story/mix.wav --out shorts/my-story/final.mp4
 ```
-Python 3.10+, ffmpeg/ffprobe с libx264 и libass. Импорт 3D необязателен. Пайплайн не генерирует сами сцены: Claude Code пишет их с помощью выбранного движка. Финальная сборка — 1080×1920, 30 fps, H.264/AAC, 61–90 с. Просмотры не гарантируются.
+
+Python 3.10+, FFmpeg/ffprobe с libx264 и libass. Three.js необязателен: установка в его каталоге через npm install и npx playwright install chromium. Движок собирает сцены, но не рисует автоматически без агента. Проверка структуры истории не заменяет проверку фактов и качества. Финал 1080×1920, 30 fps, 61–90 секунд.
 
 ---
 
