@@ -1,15 +1,14 @@
-# Publishing notes (YouTube, as of Nov 2026 — carried over from the Kylo 3D Shorts notes; re-check the linked pages)
+# Перед публикацией в TikTok
 
-**AI label.** "Altered or synthetic content" is required when a viewer could mistake the video for reality. A hand-drawn-looking cartoon does not need it. A synthetic narrator's voice: disclose if the platform asks. https://support.google.com/youtube/answer/14328491
+Запусти проверку на сведённом файле. Она измеряет отдельно видеодорожку и контейнер, чтобы длинный аудиохвост не скрыл короткий монтаж.
 
-**True stories.** State what is documented and keep `FACTS.md` with the sources. No living people on screen or in the title; no invented quotes for real people; no jokes on real victims. A caricature of someone long dead is fine, a defamatory claim about anyone is not.
+    python3 "${CLAUDE_SKILL_DIR}/scripts/check_tiktok.py" final.mp4
 
-**Repetitive / templated content.** YouTube's monetization policy targets channels whose videos differ only superficially and mass-produced template uploads. This is why the skill insists on a new cast, new sets and a new palette for every story: reuse them and the channel starts to look mass produced. Vary the stories and the structure, record the voice yourself if you can, post at a human pace. Keep the project files — `build.py` is proof of authorship in an appeal. https://support.google.com/youtube/answer/1311392
+Профиль проекта — 61–90 секунд, 1080×1920, H.264 и AAC. Если история коротка, вернись к сценарию и покажи пропущенную причину или последствие. Если длинна, сократи повтор перед развязкой и пересобери тайминги. Посмотри черновик на телефоне с интерфейсом TikTok поверх кадра. Проверь первую реплику без звука, читаемость титров и громкость речи на динамике.
 
-**Length and music.** Shorts can be up to 3 minutes, but a Short longer than 1 minute with an active Content ID claim is blocked worldwide — use only claim-free music (or none). https://support.google.com/youtube/answer/15424877
+Для публикации подготовь обложку с одним узнаваемым действием и подпись с именем героя или названием события. Сохрани источники, рисунки, сценарий, запись голоса и условия коммерческого использования музыки и звуков. Для реалистичного синтетического изображения или голоса проверь требование маркировки ИИ при загрузке.
 
-**Money (approximate).** Shorts earn from a shared pool; reported rates are roughly $0.03–0.33 per 1,000 views depending on audience country. Thresholds and pool rules change: check the current YouTube Partner Program page for your country before planning around them. https://support.google.com/youtube/answer/12504220
+Доступность Creator Rewards зависит от региона, аккаунта, допуска конкретного ролика и квалифицированных просмотров. Проверь статус в TikTok Studio перед публикацией. Используй собственную драматургию и анимацию. Для рекламных интеграций и спонсорских роликов действуют отдельные ограничения.
 
-**Other platforms.** TikTok Creator Rewards pays only for videos longer than 1 minute — the 60–90 s story format qualifies. Repost with the same file, native captions off because they are burned in.
-
-**Title / description.** One of the three titles from the script step. Description: one plain sentence, sources for a true story, credits for the voice and music where the licence asks for them.
+- [TikTok Creator Rewards Program](https://support.tiktok.com/en/business-and-creator/creator-rewards-program/creator-rewards-program)
+- [Маркировка контента с ИИ](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content)

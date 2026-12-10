@@ -1,6 +1,6 @@
 # The script: a story people finish
 
-The two viral shorts this skill was built from run 85 s and 102 s (Nov 2026), with captions in chunks of 1–3 words and almost no silence. The pacing numbers below are the working targets creators of the format use, not laws.
+Plan a 75-second episode. In the first two seconds show the object or action the ending will explain. By second 12 establish who can lose what. Through the middle, alternate the character’s decisions with visible consequences. Around second 50 reveal the detail that changes our reading of the opening. Use the final beat to show its consequence. Scale the middle to the actual voice take and finish between 61 and 90 seconds.
 
 ## Shape
 
@@ -14,7 +14,7 @@ LAST LINE   one line that lands. Stop there.
 ```
 
 - **Present tense, short sentences**, each one sayable in one breath. Fragments are fine ("Nine lawsuits. Lost? Not one.").
-- **About 3 words per second, very little dead air**: 60 s ≈ 180 words, 90 s ≈ 270 words, the 10-second test ≈ 20–28 words. That is the pace after `voice.py tighten`; a generated narrator's raw take runs a third longer.
+- **About 3 words per second, very little dead air**: 75 s ≈ 225 words, 90 s ≈ 270 words, the 10-second test ≈ 20–28 words. That is the pace after `voice.py tighten`; a generated narrator's raw take runs a third longer.
 - **One clause per line** in `script.txt`. A line is a unit of picture: if you cannot name the subject, the expression, the body action and the camera move for it, rewrite the line (`acting.md` has the table).
 - **Open in the middle.** No "In 1981, in a small town in…". The date and the place arrive in the second or third line, as texture.
 - **Concrete nouns and numbers** beat adjectives: a ledger, a brass key, nine lawsuits, forty witnesses.

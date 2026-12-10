@@ -13,7 +13,7 @@ models). Say that once, then do the best cut-out version there is.
 
 1. ASK ME FOUR THINGS, IN ONE MESSAGE
 - The story: a true event, a legend, a "what if", or a topic. If I only give a topic, pitch five specific stories.
-- The length: 60-90 seconds by default. Offer a 10-second test scene first and recommend it.
+- The length: 75 seconds by default, with a 61–90 second final TikTok export. Offer a 10-second test scene first and recommend it.
 - The voice: I upload a recording, you generate one with a TTS I have a key for, or captions only.
 - Uploads: reference frames to study, a sound-effects pack, music.
 You choose the era, cast, locations and palette. Study any reference at full size, then zoomed in: how strokes
@@ -76,6 +76,7 @@ slow: head first, then shoulders. Change the face every 0.3-0.8 s. Something alw
   one effect per event on its impact frame, about 8 per 10 seconds, all under the voice, -14 LUFS.
 
 CHECK YOUR OWN WORK
+Measure the mixed MP4 with ffprobe: both picture and file must run 61–90 seconds, at 1080×1920 with audio. For the 10-second draft skip the duration check. Keep captions clear of the right action rail and bottom description.
 Before showing me anything: render it and look. A cast sheet at full size, one still per shot, a contact sheet of
 the whole film, and frame-by-frame strips of every snap and whip.
 Known failures: thick even outlines look like stickers; normal face proportions look generic; two characters with

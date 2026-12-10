@@ -3,12 +3,12 @@
   "owner": {
     "name": "kyloai"
   },
-  "description": "Hand-inked old-cartoon Shorts drawn entirely in code with Claude",
+  "description": "Hand-inked TikTok stories with word-timed captions and a checked 61–90 second export.",
   "plugins": [
     {
       "name": "kylo-cel-shorts",
       "source": "./",
-      "description": "Turn a story into a vertical Short that looks hand-inked on cels: drawn in code (Python + Skia), cut-out acting, whip cuts, captions; ElevenLabs voice, sounds and music."
+      "description": "Hand-inked TikTok stories with word-timed captions and a checked 61–90 second export."
     }
   ]
 }

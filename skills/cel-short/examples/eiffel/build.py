@@ -2,7 +2,7 @@
 # requires-python = ">=3.10,<3.14"
 # dependencies = ["skia-python", "numpy"]
 # ///
-"""He Sold the Eiffel Tower for Scrap: Victor Lustig, Paris, 1925. A 60-second short.
+"""He Sold the Eiffel Tower for Scrap: Victor Lustig, Paris, 1925. A 62-second TikTok story.
 
     uv run build.py cast        # out/cast.jpg: the head drawings and the palette
     uv run build.py stills      # one still per shot + out/sheet.jpg
@@ -155,7 +155,7 @@ w = rel("sale")
 
 
 @shot("sale", "cut", [(0.0, "Paris square ambience in the 1920s, distant motor cars, pigeons, light breeze"),
-                      (w(0, 3), "cartoon ta-da, two muted trumpet notes, short")], cap_y=0.875)
+                      (w(0, 3), "cartoon ta-da, two muted trumpet notes, short")], cap_y=0.72)
 def sale(fr, w=w):
     t, t2 = fr.t, fr.t2
     if fr.clip(take("sale"), start=0.1, speed=1.25):                             # hybrid: a generated take, if there is one
@@ -231,7 +231,7 @@ def victor(fr, w=w):
 w = rel("notown")
 
 
-@shot("notown", "whip-r", [(w(3, 2), "comic slide whistle going down, short")], cap_y=0.875)
+@shot("notown", "whip-r", [(w(3, 2), "comic slide whistle going down, short")], cap_y=0.72)
 def notown(fr, w=w):
     t, t2 = fr.t, fr.t2
     fr.camera3(540 + ease(t, 0, fr.dur, 90, -70), 950, z=ease(t, 0, fr.dur, -220, 60), pan=ease(t, 0, fr.dur, 2.5, -2.0))
@@ -444,7 +444,7 @@ w = rel("gentlemen")
 
 
 @shot("gentlemen", "cut", [(w(10, 4), "low timpani thud, single"),
-                           (w(10, 6), "shh, a whispered hush")], cap_y=0.925)
+                           (w(10, 6), "shh, a whispered hush")], cap_y=0.72)
 def gentlemen(fr, w=w):
     t, t2 = fr.t, fr.t2
     b2, b3, b4 = w(10, 1), w(10, 4), w(10, 6)
@@ -479,7 +479,7 @@ def gentlemen(fr, w=w):
 w = rel("leans")
 
 
-@shot("leans", "whip", [(w(11, 2), "wooden chair scraped forward on parquet")], cap_y=0.87)
+@shot("leans", "whip", [(w(11, 2), "wooden chair scraped forward on parquet")], cap_y=0.72)
 def leans(fr, w=w):
     t, t2 = fr.t, fr.t2
     k = snap(t2, w(11, 2), 0, 1, over=0.14, settle=0.35, antic=0.1)
@@ -497,7 +497,7 @@ def leans(fr, w=w):
 w = rel("nervous")
 
 
-@shot("nervous", "cut", [(0.1, "nervous cartoon gulp")], cap_y=0.925)
+@shot("nervous", "cut", [(0.1, "nervous cartoon gulp")], cap_y=0.72)
 def nervous(fr, w=w):
     t, t2 = fr.t, fr.t2
     k = snap(t2, w(12, 5), 0, 1, over=0.2, settle=0.3, antic=0.1)              # for a second he is somebody
@@ -528,7 +528,7 @@ def nervous(fr, w=w):
 w = rel("sighs")
 
 
-@shot("sighs", "whip-r", [(w(13, 2) - 0.1, "long weary sigh, man"), (w(13, 5), "leather wallet flaps open, empty")], cap_y=0.925)
+@shot("sighs", "whip-r", [(w(13, 2) - 0.1, "long weary sigh, man"), (w(13, 5), "leather wallet flaps open, empty")], cap_y=0.72)
 def sighs(fr, w=w):
     t, t2 = fr.t, fr.t2
     s = snap(t2, w(13, 2) - 0.1, 0, 1, over=0.1, settle=0.5)
@@ -574,7 +574,7 @@ def bribe(fr):
 w = rel("sure")
 
 
-@shot("sure", "cut", [(w(15, 4), "bright idea ding, small bell")], cap_y=0.87)
+@shot("sure", "cut", [(w(15, 4), "bright idea ding, small bell")], cap_y=0.72)
 def sure(fr, w=w):
     t, t2 = fr.t, fr.t2
     t0, tap = w(15, 4), w(15, 8)
@@ -632,7 +632,7 @@ def train(fr, t, x0=900, speed=620, blur=0.0):
     fr.layer(TRAIN.layers["cabin"], blur=blur)
 
 
-@shot("austria", "whip", [(0.0, "steam train interior ambience, wheels clacking on rails, steady"), (0.6, "steam locomotive whistle, far ahead")], cap_y=0.93)
+@shot("austria", "whip", [(0.0, "steam train interior ambience, wheels clacking on rails, steady"), (0.6, "steam locomotive whistle, far ahead")], cap_y=0.72)
 def austria(fr, w=w):
     t, t2 = fr.t, fr.t2
     fr.camera(540, 960 + 3 * math.sin(t * 43), zoom=ease(t, 0, fr.dur, 1.0, 1.05))
@@ -726,7 +726,7 @@ def fish_(fr, w=w):
 w = rel("back")
 
 
-@shot("back", "whip-r", [(0.0, "Paris square ambience in the 1920s, distant motor cars, pigeons, light breeze"), (0.1, "jaunty footsteps on stone, four steps"), (w(21, 4), "sly clarinet slide up, short, cartoon")], cap_y=0.875)
+@shot("back", "whip-r", [(0.0, "Paris square ambience in the 1920s, distant motor cars, pigeons, light breeze"), (0.1, "jaunty footsteps on stone, four steps"), (w(21, 4), "sly clarinet slide up, short, cartoon")], cap_y=0.72)
 def back(fr, w=w):
     t, t2 = fr.t, fr.t2
     if fr.clip(take("back"), start=0.2, speed=1.6):                              # hybrid: he walks at the camera
@@ -759,7 +759,7 @@ def back(fr, w=w):
 w = rel("again")
 
 
-@shot("again", "whip", [(0.0, "hotel salon, a few men murmuring, glasses clinking, 1920s"), (0.05, "champagne cork pop")], cap_y=0.875)
+@shot("again", "whip", [(0.0, "hotel salon, a few men murmuring, glasses clinking, 1920s"), (0.05, "champagne cork pop")], cap_y=0.72)
 def again(fr, w=w):
     t, t2 = fr.t, fr.t2
     z = ease(t, w(22, 2) - 0.1, w(22, 2) + 0.42, 0, 1, "io")                    # the camera flies past him to the window
@@ -867,7 +867,7 @@ def rivet(fr, w=w):
 w = rel("anyway")
 
 
-@shot("anyway", "whip", [(w(26, 3), "cash register cha-ching")], cap_y=0.925)
+@shot("anyway", "whip", [(w(26, 3), "cash register cha-ching")], cap_y=0.72)
 def anyway(fr, w=w):
     t, t2 = fr.t, fr.t2
     if fr.clip(take("anyway"), start=0.3, speed=1.3):                            # hybrid: he turns to us

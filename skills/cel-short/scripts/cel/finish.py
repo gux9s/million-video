@@ -133,7 +133,8 @@ class Caption:
     """Yellow word-chunks in a geometric bold with a thin ink outline and a small drop shadow, low in the frame,
     popping in on the word."""
 
-    def __init__(self, font=None, size=64, y=0.8, fill="#f2d81c", outline="#140c10", stroke=12, shadow=5, max_w=0.9):
+    def __init__(self, font=None, size=64, y=0.70, fill="#f2d81c", outline="#140c10", stroke=12, shadow=5, max_w=0.68, x=0.46):
+        self.x = x
         self.tf = caption_typeface(font)
         self.size, self.y, self.fill, self.outline = size, y, fill, outline
         self.stroke, self.shadow, self.max_w = stroke, shadow, max_w
@@ -148,7 +149,7 @@ class Caption:
             tw = font.measureText(text)
         sz = font.getSize()
         pop = 1.0 + 0.12 * math.exp(-age / 0.045) * math.cos(age / 0.09 * math.pi) if age < 0.3 else 1.0
-        cx, cy = w / 2, (self.y if y is None else y) * h
+        cx, cy = w * self.x, (self.y if y is None else y) * h
         canvas.save()
         canvas.translate(cx, cy)
         canvas.scale(pop, pop)
@@ -160,4 +161,8 @@ class Caption:
         canvas.drawString(text, x0, base, font, st)
         canvas.drawString(text, x0, base, font, fi)
         canvas.restore()
-        return (cx - tw / 2, cy - sz * 0.5, cx + tw / 2, cy + sz * 0.55)
+        # Include the pop, ink and shadow when checking caption overlap.
+        half_width = pop * (tw + st.getStrokeWidth()) / 2
+        top = pop * (sz * 0.5 + st.getStrokeWidth() / 2)
+        bottom = pop * (sz * 0.55 + st.getStrokeWidth() / 2 + self.shadow * k)
+        return (cx - half_width, cy - top, cx + half_width, cy + bottom)

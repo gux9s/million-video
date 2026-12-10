@@ -1,9 +1,9 @@
 ---
 name: cel-short
-description: Turn a story into a vertical animated Short that looks hand-drawn, inked on cels and pulled off an old cartoon reel — drawn entirely in code (Python + Skia), no image or video generators. Thin dip-pen ink, flat colour, pink skin against cobalt shadow, big heads with small features, jaws that drop with their beards, snappy cut-out acting, whip transitions, yellow word captions, voice, sound effects and music. Use when the user asks for an old-school / retro / hand-drawn / cel / inked cartoon short, an animated true story, legend or "what if" for Shorts, TikTok or Reels, a code-drawn cartoon, or a 10-second test scene in this style.
+description: Turn a story into a vertical animated Short that looks hand-drawn, inked on cels and pulled off an old cartoon reel — drawn entirely in code (Python + Skia), no image or video generators. Thin dip-pen ink, flat colour, pink skin against cobalt shadow, big heads with small features, jaws that drop with their beards, snappy cut-out acting, whip transitions, yellow word captions, voice, sound effects and music. Use when the user asks for an old-school / retro / hand-drawn / cel / inked cartoon short, an animated true story, legend or "what if" for TikTok Creator Rewards, a code-drawn cartoon, or a 10-second test scene in this style.
 ---
 
-# Hand-inked cartoon Shorts, drawn in code
+# TikTok stories in hand-inked cel animation
 
 You produce a finished 1080×1920 Short in the old-cartoon look: characters and sets are **drawn by your code** with the `cel` engine in this skill (Skia), posed as jointed cut-outs, shot with a multiplane camera, finished like film and captioned. ElevenLabs (optional) makes the voice, the sounds and the music.
 
@@ -23,7 +23,7 @@ Work in a project folder the user can see, e.g. `./shorts/<slug>/`. Stop at ever
 
 ### 0. Ask four things (one message)
 1. **The story**: a true event, a legend, a "what if", or just a topic. Only a topic → pitch five specific stories to choose from.
-2. **Length**: default 60–90 s, or the **10-second test** first (recommended for a new look or a new cast).
+2. **Length**: default 75 s, final export 61–90 s, or the **10-second test** first (recommended for a new look or a new cast).
 3. **Voice**: ElevenLabs narration (if a key is set), their own recording, or captions only.
 4. **Uploads**: reference frames to study, a sound-effects pack, music.
 
@@ -38,7 +38,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py voices --search "dry storyteller" 
 python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py voice script.txt . [--voice ID]             # A: voice.wav + words.json
 uv run --with mlx-whisper python ${CLAUDE_SKILL_DIR}/scripts/voice.py words voice.mp3 .   # B: their recording (faster-whisper off Apple Silicon)
 python3 ${CLAUDE_SKILL_DIR}/scripts/voice.py plan script.txt .                            # C: no voice yet / captions only
-python3 ${CLAUDE_SKILL_DIR}/scripts/voice.py tighten . --target 60                        # after A or B: close the pauses, land on the length
+python3 ${CLAUDE_SKILL_DIR}/scripts/voice.py tighten . --target 75                        # after A or B: close the pauses, land on the length
 ```
 A generated narrator reads at about 2.2 words a second with half-second pauses, so a 180-word script comes back near 80 seconds. `tighten` cuts the dead air and speeds the read up by at most 1.2× (pitch kept), and moves `words.json` with it; the untouched take stays as `voice_raw.wav`. If it is still long at 1.2×, cut lines from the script.
 `words.json` is the clock: shots, gestures and captions are tied to word times. Tell the user what you are about to spend before the first ElevenLabs call in a project.
@@ -78,7 +78,7 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/mix.py --video out/video.mp4 --events out/eve
 Every sound lands on its impact frame and is levelled under the measured speech; the music is ducked; the mix is −14 LUFS.
 
 ### 7. Hand over, honestly
-Give the user `final.mp4`, the three titles, and a short list of **what came out weaker than planned** (a hand that reads stiff, a wide shot that is thin on detail, a face that is not yet distinct). Then the rules in `references/publish.md`.
+Run `python3 "${CLAUDE_SKILL_DIR}/scripts/check_tiktok.py" final.mp4` on each full episode after mixing. Fix errors and recheck. The 10-second look test is a draft. Give the user `final.mp4`, the three titles, and a short list of **what came out weaker than planned** (a hand that reads stiff, a wide shot that is thin on detail, a face that is not yet distinct). Then the rules in `references/publish.md`.
 
 ## Optional: copy the numbers of a reference
 `uv run ${CLAUDE_SKILL_DIR}/scripts/measure.py reference.mp4` prints cut rate, palette, brightness and loudness. Run it on your render too.

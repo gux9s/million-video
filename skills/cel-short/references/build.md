@@ -94,7 +94,7 @@ film.run()
 ```
 Shot lengths come from the voice: cut on word starts from `words.json`. `sfx` names are prompts: they go to ElevenLabs as written, or pick a file from a pack by a shared word, or fall back to a synthesized stand-in (`sound.md`).
 
-`Finish(grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06, vignette=0.2, dust=0.12)`; `Caption(size=92, y=0.805, fill="#ffd21f", outline="#170b08", stroke=17, shadow=8)`. The caption font is Montserrat Black (Latin and Cyrillic); pass `font=` for another script.
+`Finish(grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06, vignette=0.2, dust=0.12)`; `Caption(size=92, y=0.70, fill="#ffd21f", outline="#170b08", stroke=17, shadow=8)`. The caption font is Montserrat Black (Latin and Cyrillic); pass `font=` for another script.
 
 ## Speed
 About 3 s of render per second of film at 1080×1920 on a 10-core Apple Silicon laptop (shots render in parallel); `--half` is about 3× faster. A shot is slow when a big drawing changes every frame: drive drawings from `fr.t2`, keep heavy texture inside cached parts and layers, not inside `fr.on`.
@@ -148,5 +148,5 @@ Keep one size of world per shot: a room has to be the right size for the puppets
 `fr.clip(path, start=0.0, speed=1.0)` plays a video file as the shot's picture and returns False when the file is missing (`hybrid.md`). `uv run build.py plate <shot> [--at s]` writes that shot's frame without captions or finish to `out/plates/`.
 
 ## More in `examples/eiffel`
-A full 60-second film (31 shots, `art.py` for the drawings, `build.py` for the shots, cut on `words.json`). It carries helpers worth copying: `reach()` (put a wrist where you want it: two-bone IK), `tip_hat()`, `walk()` (legs as parts under a body that faces us), heads with a `turn` value (features slide across the skull for a three-quarter view) and `shade()` (shadow patches painted on the form).
+A 62-second TikTok story (31 shots, `art.py` for the drawings, `build.py` for the shots, cut on `words.json`). It carries helpers worth copying: `reach()` (put a wrist where you want it: two-bone IK), `tip_hat()`, `walk()` (legs as parts under a body that faces us), heads with a `turn` value (features slide across the skull for a three-quarter view) and `shade()` (shadow patches painted on the form).
 

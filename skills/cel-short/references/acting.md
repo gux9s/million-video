@@ -9,7 +9,7 @@ Break the script into clauses. For each one fill in a row; if you cannot, rewrit
 | "Your wife knows everything." | Amos + Pell | shock / uh-oh | jaw and beard drop, cap jumps, hands fly up; Pell steps back | two-shot | punch-in + shake |
 
 Rules of thumb for the format:
-- **A new picture about every 2.3 s.** `render` prints your average; 60 s ≈ 24–28 shots.
+- **A new picture about every 2.3 s.** `render` prints your average; 75 s ≈ 32 shots.
 - **Cycle the framings**: close-up → wide → prop insert → reaction. Never two shots in a row with the same framing.
 - **A second character reacting** in at least one shot out of four. The detail people catch on the second watch lives there.
 - **Pull wide enough to see the hands** when the hands are doing the acting.

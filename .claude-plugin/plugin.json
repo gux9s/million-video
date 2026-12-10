@@ -1,8 +1,8 @@
 {
   "name": "kylo-cel-shorts",
-  "displayName": "Kylo Cel Shorts",
-  "version": "0.1.0",
-  "description": "Turn a story into a vertical animated Short that looks hand-inked on cels and pulled off an old cartoon reel, drawn entirely in code with Claude: thin dip-pen ink, flat colour, jaws that drop with their beards, whip cuts, word captions; ElevenLabs voice, sounds and music - script to upload-ready mp4.",
+  "displayName": "Kylo Cel TikTok",
+  "version": "0.2.0",
+  "description": "Hand-inked TikTok stories with word-timed captions and a checked 61–90 second export.",
   "author": {
     "name": "kyloai",
     "url": "https://t.me/kyloai"
@@ -19,7 +19,7 @@
     "shorts",
     "skia",
     "video",
-    "youtube"
+    "tiktok"
   ],
   "userConfig": {
     "elevenlabs_api_key": {
