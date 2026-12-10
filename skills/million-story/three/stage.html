@@ -31,11 +31,12 @@ function sample(keys,t,defaults){
 }
 window.draw=frame=>{
  const c=sample(spec.camera,frame,{x:0,y:0,zoom:1});
+ camera.zoom=c.zoom;camera.updateProjectionMatrix();
  for(const {mesh,l} of layers){
    const a=sample(l.keys,frame,{x:0,y:0,scale:1,rotation:0,opacity:1});
    const d=l.depth||1;
    mesh.position.set(l.x+a.x-c.x/d,-l.y-a.y+c.y/d,0);
-   mesh.scale.setScalar(a.scale*c.zoom);mesh.rotation.z=-a.rotation*Math.PI/180;
+   mesh.scale.setScalar(a.scale);mesh.rotation.z=-a.rotation*Math.PI/180;
    mesh.material.opacity=a.opacity;
  }
  renderer.render(scene,camera);
