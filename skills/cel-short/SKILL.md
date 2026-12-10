@@ -11,6 +11,10 @@ All paths below are relative to this skill folder: `${CLAUDE_SKILL_DIR}` (in a p
 
 **Be honest about what this is.** The viral references in this style are almost certainly AI stills animated by an image-to-video model: they have 3D camera moves and full animation that code cannot match. This skill makes the *cut-out* version of the look: strong stills, limited animation, fast cutting. It is free, repeatable, editable line by line and needs no GPU. If the user wants the reference fidelity, read `references/hybrid.md` and say what it costs.
 
+## TikTok production profile
+
+For every publishable TikTok, also read `../million-story/TIKTOK.md`. Research available sounds for the target region and story; run the documented sound selector on verified candidates, use licensed music or native in-app attachment instructions, and run final `check_tiktok.py --strict --audio-qc`. Preserve the original cel look and never claim guaranteed reach.
+
 ## Before you start (once per machine)
 
 1. `ffmpeg` and `uv` on PATH. If one is missing, offer to install it and do it on a yes (macOS: `brew install ffmpeg uv`; Windows: `winget install ffmpeg` and `winget install astral-sh.uv`; Linux: the package manager).
