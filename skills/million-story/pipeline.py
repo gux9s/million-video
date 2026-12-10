@@ -169,7 +169,7 @@ def assemble(path, audio, output):
         staged = tmp/"final.mp4"
         cmd += ["-af","apad","-t",str(duration),"-c:a","aac","-b:a","256k","-ar","48000","-ac","2","-movflags","+faststart",str(staged)]
         subprocess.run(cmd,cwd=tmp,check=True)
-        run("python3",ROOT/"skills/cel-short/scripts/check_tiktok.py",staged)
+        run("python3",ROOT/"skills/cel-short/scripts/check_tiktok.py",staged,"--strict","--audio-qc")
         shutil.copyfile(staged, output)
     print(output)
 
