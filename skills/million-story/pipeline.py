@@ -31,7 +31,7 @@ def init(folder):
     if p.exists():
         raise ValueError(f"Will not overwrite {p}")
     write_json(p, {"title": "Replace with a specific story", "language": "en",
-                   "fps": FPS, "captions": True, "words": "words.json",
+                   "fps": FPS, "captions": False, "words": "words.json",
                    "shots": [{"id": "hook", "start": 0, "end": 90, "engine": "skia",
                               "beat": "hook", "file": "shots/hook.mp4",
                               "continuity": "Describe subject, action and matching palette"}]})
@@ -161,7 +161,7 @@ def assemble(path, audio, output):
         picture = tmp/"picture.mp4"
         run("ffmpeg","-v","error","-y","-f","concat","-safe","1","-i",tmp/"list.txt","-c","copy",picture)
         cmd = ["ffmpeg","-v","error","-y","-i",str(picture),"-i",str(audio),"-map","0:v:0","-map","1:a:0"]
-        if data.get("captions",True):
+        if data.get("captions",False):
             captions(local_path(path.parent,data.get("words","words.json")),tmp/"captions.ass",duration)
             cmd += ["-vf","ass=captions.ass","-c:v","libx264","-preset","fast","-crf","17"]
         else:
