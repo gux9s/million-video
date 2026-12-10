@@ -26,7 +26,7 @@ const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/'){res.setHeader('Content-Type','text/html');res.end(await readFile(join(here,'stage.html')));return}
-  if(path==='/three.module.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(join(here,'node_modules/three/build/three.module.js')));return}
+  if(['/three.module.js','/three.core.js'].includes(path)){res.setHeader('Content-Type','text/javascript');res.end(await readFile(join(here,'node_modules/three/build',path.slice(1))));return}
   if(!path.startsWith('/art/'))throw Error('Unknown route');
   const target=await realpath(resolve(root,decodeURIComponent(path.slice(5))));
   if(!target.startsWith(root+sep)||!types[extname(target).toLowerCase()])throw Error('Invalid asset');
