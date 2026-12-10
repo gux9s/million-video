@@ -1,6 +1,6 @@
 # MILLION — Storyworld / illustrated 2D cinema
 
-Only hand-drawn 2D and multiplane 2.5D. No 3D meshes, GLB models, Three.js, ray tracing, plastic characters, or generated video. All visible elements are drawn flat, including characters, props, floor, buildings and skies. Depth is an illusion created by layered drawings, scale, occlusion, contrast and camera parallax. Use the existing Skia cel engine for everything.
+Only a hand-drawn 2D and multiplane 2.5D look. Skia draws expressive acting and Three.js optionally composes flat illustrated planes, parallax and keyframed cut-out motion. No Blender, external 3D models, GLB, realistic meshes, ray tracing or generated video. All visible elements remain original flat artwork.
 
 ## Distinctive style: living illustrated cinema
 - Strong graphic silhouettes, expressive eyes and brows, asymmetrical mouth shapes, purposeful hands, slightly exaggerated proportions. Draw each historical cast separately. Never recycle the same generic face.
@@ -11,7 +11,7 @@ Only hand-drawn 2D and multiplane 2.5D. No 3D meshes, GLB models, Three.js, ray 
 - For explanations draw cutaways, moving arrows, paper maps, visual comparisons and exploded **flat** diagrams. No unrelated charts or decorative technology UI.
 
 ## 2.5D camera and staging
-Use the existing Frame.camera and Set.layer, with the helper in multiplane.py. Do not call camera3, plane, floor_shadow or any mesh renderer in new MILLION shots. Paint perspective directly into 2D artwork. Four or five illustrated layers: foreground 0.65–0.85, character/prop 1.0, midground 1.4–2.2, distant buildings 3–5, sky 6–10. Smaller depth moves faster. Build oversized backgrounds, ideally 20–30% bleed on every edge; test the actual extrema. Ground characters with a flat painted contact shadow moving at their depth. Never make them slide unintentionally.
+Use Frame.camera and Set.layer with multiplane.py, or the optional Three.js flat stage in three/. Do not call camera3, plane or floor_shadow in new MILLION Skia shots. Three.js is restricted to textured flat planes, not modeled objects. Paint perspective directly into 2D artwork. Four or five illustrated layers: foreground 0.65–0.85, character/prop 1.0, midground 1.4–2.2, distant buildings 3–5, sky 6–10. Smaller depth moves faster. Build oversized backgrounds, ideally 20–30% bleed on every edge; test the actual extrema. Ground characters with a flat painted contact shadow moving at their depth. Never make them slide unintentionally.
 - Camera movement is smooth at 30 fps; character drawings may be on twos. Use restrained drift, slow push, short motivated reveal or rack focus via layer blur. One primary movement per shot. Default zoom 1–1.08; small pan, dolly 0–0.10. No orbit, fisheye or arbitrary rolling.
 - Mix approximately 55–70% clear 2D acting/details and 30–45% multilayer establishing/reveal/action shots; this is a starting point, not a quota. A simple close-up beats an elaborate camera move when it tells the story better.
 - Captions: shared white bold 2–5 word groups, dark plum outline, max two lines. Keep clear of the face, hands, focal object and phone UI. No bouncing every word. One occasional colored date/number as part of the drawing when meaningful.
