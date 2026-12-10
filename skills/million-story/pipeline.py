@@ -152,10 +152,10 @@ def assemble(path, audio, output):
         segments = []
         for i,s in enumerate(data["shots"]):
             target = tmp / f"{i:04d}.mp4"
-            vf = "fps=30,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p"
+            vf = "fps=30,scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p"
             run("ffmpeg","-v","error","-y","-i",local_path(path.parent,s["file"]),
                 "-map","0:v:0","-an","-vf",vf,"-frames:v",s["end"]-s["start"],
-                "-c:v","libx264","-preset","fast","-crf","17",target)
+                "-c:v","libx264","-preset","slow","-crf","15","-profile:v","high","-maxrate","18M","-bufsize","36M","-g","60","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv",target)
             segments.append(target.name)
         (tmp/"list.txt").write_text("".join(f"file '{x}'\n" for x in segments))
         picture = tmp/"picture.mp4"
@@ -163,11 +163,11 @@ def assemble(path, audio, output):
         cmd = ["ffmpeg","-v","error","-y","-i",str(picture),"-i",str(audio),"-map","0:v:0","-map","1:a:0"]
         if data.get("captions",False):
             captions(local_path(path.parent,data.get("words","words.json")),tmp/"captions.ass",duration)
-            cmd += ["-vf","ass=captions.ass","-c:v","libx264","-preset","fast","-crf","17"]
+            cmd += ["-vf","ass=captions.ass","-c:v","libx264","-preset","slow","-crf","15","-profile:v","high","-maxrate","18M","-bufsize","36M","-g","60","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv"]
         else:
             cmd += ["-c:v","copy"]
         staged = tmp/"final.mp4"
-        cmd += ["-af","apad","-t",str(duration),"-c:a","aac","-b:a","192k","-movflags","+faststart",str(staged)]
+        cmd += ["-af","apad","-t",str(duration),"-c:a","aac","-b:a","256k","-ar","48000","-ac","2","-movflags","+faststart",str(staged)]
         subprocess.run(cmd,cwd=tmp,check=True)
         run("python3",ROOT/"skills/cel-short/scripts/check_tiktok.py",staged)
         shutil.copyfile(staged, output)
