@@ -1,6 +1,6 @@
 # The hybrid route: when the user wants the reference fidelity
 
-Read this when the user compares the result with the viral shorts in this style and wants *that*.
+For MILLION VIDEO use the new [five-shot APIMart profile](../../million-story/HYBRID.md) as the current default hybrid plan. The historical notes below describe the original three-shot experiment, not a limit for new episodes. Paid generation requires approval.
 
 ## What the references are
 Frame by frame, the viral shorts show things a cut-out rig cannot do: the camera travels down a corridor and through a door in one move; a figure walks toward the lens out of a backlit doorway with rim light and its own cast shadow; faces turn in three-quarter view; paper stacks build in perspective. That is the signature of **generated stills animated by an image-to-video model**, not of code. Posts that say a prompt "draws the whole thing in code" describe the look accurately and the method inaccurately.
@@ -17,13 +17,13 @@ So there are two honest products:
 
 This skill ships no generator and no API calls. What it does ship, and what was tested (with a stand-in clip): clean start frames out of any shot, and a shot that plays a video file when one is there and falls back to its drawing when it is not. The generating was tried once, by hand in a web app, for `examples/eiffel` (three shots, an image-to-video model given a plate as its start frame and the prompts in `hybrid/PROMPTS.md`): all three takes kept the flat inked look on the first try and added what the rig cannot do (a walk at the camera on real legs, a hat coming off, birds). One film is not a rule: look at every take frame by frame before it goes in.
 
-**Mix the two.** A film does not have to be all one or the other. Keep the code-drawn film and generate only the shots code cannot do: a low or high angle on a whole body, a figure walking at the lens, a body turning round. Three such shots in a minute change how the whole film reads, at a fraction of the cost.
+**Mix the two.** A film does not have to be all one or the other. Keep the code-drawn film and generate only the shots code cannot do: a low or high angle on a whole body, a figure walking at the lens, a body turning round. For new MILLION episodes plan five eligible shots; the original Eiffel demonstration remains a three-shot historical example. See the current budget and 1080p API settings in HYBRID.md.
 
 ## The method
 1. **Script, voice, shot list**: exactly as in this skill (steps 0–2 and the clause table in `acting.md`). The timeline, the captions and the sound stay in this pipeline.
 2. **Lock the style with the code-drawn film.** Run `build.py cast`, and for each shot you want generated `uv run build.py plate <shot> --at <seconds>`: it writes `out/plates/<shot>.png`, that shot's frame without captions and without the film finish. The cast sheet and the plates are the user's own original style reference: characters, palette, line. Feed them to the model as start frames and as style and character references instead of somebody else's frames.
 3. **Keyframes.** For each shot generate one still (and an end frame when the shot has a big move) with a prompt built from `hybrid-prompts.md`: the fixed style block + the shot's subject, expression, action, framing and light. Keep the same character reference images on every call.
-4. **Motion.** Give each plate or keyframe to an image-to-video model as its first frame (and, where needed, a last frame) with a motion prompt: one action, one camera move, 3–5 s, sound off. End every prompt with the style block and the bans (no 3D render look, no photorealism, no new characters, no text, no cuts). Generate one take, look at it, regenerate only if the style drifted.
+4. **Motion.** Give each plate or keyframe to an image-to-video model as its first frame (and, where needed, a last frame) with a motion prompt: one action, one camera move, 2 s by default in MILLION (longer only for a necessary action and approved cost), sound off. End every prompt with the style block and the bans (no 3D render look, no photorealism, no new characters, no text, no cuts). Generate one take, look at it, regenerate only if the style drifted.
 5. **Assemble.** Save each take next to `build.py` (e.g. `hybrid/<shot>.mp4`) and let the shot play it:
    ```python
    def sale(fr):
