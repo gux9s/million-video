@@ -1,0 +1,90 @@
+# The look
+
+Decoded from reference frames at full size and zoomed in. Check your own stills against this list, at 100 %.
+
+## Ink
+- **Clean, even, near-black.** About 3.5 px at 1080 wide for contours, 2 px for what is inside them (creases, folds, bags under eyes). Measured on the references; `Puppet(line=4)` and `pen.ink` give it by default. The rig and `pen.at(s=…)` keep the pen width at every scale: a close-up is not drawn with a marker.
+- **Closed, confident outlines** with short tapered ends. A little pressure, almost no wobble, no gaps: the hand-made feeling comes from the drawing (uneven shapes, ticks, folds), not from a shaky line.
+- **Many small marks inside.** Stubble as short dark-red ticks, pairs of lines on every knuckle, two or three fold lines wherever cloth pulls (armpit, elbow, button), a line across the brow.
+- Colours: `#140c10` (`INK`) for the line, dark red `#4d140a` (`FINE`) or `#6a1f33` for stubble and the finest marks.
+
+## Colour
+The references run on one chord: **pink skin, cobalt shadow, peach light**. Sampled from them:
+
+| | hex | where |
+|---|---|---|
+| skin | `#ec8591` | every face and hand, **flat**: no shadow wedge down the face |
+| blush | `#e2604c` | cheeks and noses, as a blotch with a speckled edge and pale flecks (`blush()`); the nose itself is a flat orange shape |
+| cobalt | `#30467a` – `#39558f` | walls, floors and ceilings out of the sun |
+| periwinkle | `#7b97c8` | shirts, zinc, pale blue things |
+| peach | `#f6c58f` | wherever sunlight lands, as hard-edged bars and patches |
+| hair | `#27408f` | black hair is drawn blue with black tick strokes |
+| accent | one or two | a brick red, a mustard, a plaid |
+
+- **Lock the palette before drawing** and put it in `film.cast(..., palette=…)`. Five colours and ink; a sixth is usually mud.
+- **Flat fills.** No gradients on characters, no darker skin shade for modelling. A character in shadow is regraded whole (`grade`), not shaded by hand. The far hand may be one step deeper (`#dc6f84`).
+- Eye whites are **lilac** (`LILAC`), never white.
+- Hair, brows and moustaches are solid shapes with dark tick strokes inside (`pen.dashes(..., color=INK)`); whiskers and beards get a barbed edge.
+
+## Texture: work small
+| Surface | Marks | Tool |
+|---|---|---|
+| skin | pores, ticks, freckles | `pen.dots`, `pen.ticks(length=(4, 8))` |
+| stubble, chest hair | short bristles following the face | `pen.ticks(angle=fn)` |
+| hair, fur, wool, knits | rows of short dashes | `pen.dashes` |
+| patterned cloth | real plaid, stripes | `pen.plaid`, `pen.stripes` |
+| stone, brick | courses, staggered joints, chips, branching cracks | `pen.masonry`, `pen.crack` |
+| wood | plank seams, a few short grain marks, the odd knot | `pen.planks` |
+| plaster | sparse ticks and dots, one or two cracks | `pen.ticks`, `pen.dots`, `pen.crack` |
+
+No long hatching anywhere. If a surface is larger than a hand and has no marks, it looks like vector clip-art.
+
+## Light: two flat tones, hard edges
+- Shadow and light are **two palettes of the same drawing** split by a hard, usually diagonal edge: `pen.two_tone(draw, DARK, LIT, light_polygon)`.
+- **Night**: salmon or pink light against cobalt shadow, a pale moon with a soft halo (`pen.glow` — the only soft thing in the picture).
+- **Day**: pale blue sky, warm lit surfaces, blue-violet shadows.
+- **Indoors**: a single window, doorway or lamp throws one warm patch across a cool room.
+- A character outside the light gets a cool `grade(mul=(0.80, 0.82, 1.0))`; against a bright doorway, a near-silhouette `grade(flat="#1a2466", k=0.85)`.
+- One glint (`pen.glint`) per lamp, coin, blade, button.
+- Behind a close-up, soften the set: `fr.layer(…, blur=6)`.
+
+## Volume: flat drawings that sit in space
+The references are flat drawings that look solid. Four things do it, and the engine has a call for each:
+
+| What you see in the references | Call |
+|---|---|
+| a hard band of cool shadow along the edges of a figure that face away from the light: jaw, far arm, underside of a hand | `puppet.lit(dx, dy)` once per shot (the direction on screen towards the light); `rest()` in the example does it for you |
+| a long shadow on the floor from everything that stands on it | `fr.shadow(puppet, x, y, foot=…, scale=…)` before the puppet |
+| a figure's shadow on the wall close behind it | `fr.cast(puppet, x, y, dx=…, dy=…, depth=1.5)` before the puppet |
+| light you can see in the air of a room | `fr.shafts([quad, quad], alpha=0.2)` after the actors |
+
+Add depth of field to that: `blur=2.5` on the far layer and `blur=4` on anything in the foreground of a wide shot, `blur=5–7` on the whole set behind a close-up. Keep one light direction per location and use it for the set's light patches, the puppets and the shadows alike.
+
+Sets can be real rooms: `fr.camera3()` with floors, side walls and ceilings on `fr.plane()` gives true perspective and a camera that travels (`build.md`). Heads can turn to three-quarters and legs can walk (`examples/eiffel`).
+
+What this still does not give: a low or high camera angle on a whole body, a figure walking towards the lens, a body turning round. Those need new drawings per angle, or the hybrid route (`hybrid.md`).
+
+## Proportions
+- **Small heads on big bodies.** A lead's head is a fifth to a quarter of the figure. Shoulders are two to three heads wide, an arm is as thick as a neck, a hand is as large as a face. Slim characters keep the wide shoulders and get long legs.
+- In a close-up the body still fills the bottom half of the frame: a wall of shirt or waistcoat under a face.
+- On the face the features are **small and close together**, with a lot of empty skin around them: a big jaw, a high forehead.
+- **Hands are drawn, not implied**: fingers of different lengths, a pale outlined nail on each, crease lines on the knuckles, a palm that narrows to a wrist. They come from a traced sheet of drawings, so they look drawn (`cast.md`). A hand that holds something has its fingers on the thing.
+- Every character has a silhouette you could pick out from across the room and one feature you remember (see `cast.md`).
+
+## Finish
+`Finish()` runs on the whole frame: fine grain, a pixel of gate weave on twos, slight flicker, a little halation around the lights, uneven paint, a light vignette, rare dust. It should be felt, not noticed; on very pale pictures use `Finish(grain=0.06)`. Captions are burned **after** the finish so the type stays crisp.
+
+## Captions
+Yellow (`#f2d81c`) chunks of 2–4 words in a geometric bold (Futura Bold when the system has it, otherwise the bundled Montserrat Black), about 64 px at 1080 wide, with a thin ink outline and a small drop shadow, at `y = 0.8`, popping in on the word. Same place in every shot; move one shot's captions with `cap_y=` only to keep them off a face or a hand.
+
+## The failures you will see first
+| What you see | Cause |
+|---|---|
+| characters look like stickers | lines too thick: check `line=` and scaled drawings; or nothing inside the outline: add creases, folds, ticks |
+| generic figures | bobble-head proportions: shrink the head, widen the shoulders, enlarge the hands |
+| a face that looks modelled | a darker skin shade down one side: keep skin flat, use `blush()` |
+| two characters get mixed up | same silhouette: change the head shape, the hat, the shoulders |
+| a hand looks like a mitten | fingers not outlined one by one, no knuckle lines, nails filled dark |
+| the whole drawing shimmers | something random is not seeded (use `pen.rng`, never `random`) |
+| flat, empty surfaces | no small texture: add marks from the table above |
+| mud | more than five colours, or soft gradients on characters |

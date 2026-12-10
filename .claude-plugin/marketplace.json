@@ -1,0 +1,14 @@
+{
+  "name": "kylo-cel-shorts",
+  "owner": {
+    "name": "kyloai"
+  },
+  "description": "Hand-inked old-cartoon Shorts drawn entirely in code with Claude",
+  "plugins": [
+    {
+      "name": "kylo-cel-shorts",
+      "source": "./",
+      "description": "Turn a story into a vertical Short that looks hand-inked on cels: drawn in code (Python + Skia), cut-out acting, whip cuts, captions; ElevenLabs voice, sounds and music."
+    }
+  ]
+}

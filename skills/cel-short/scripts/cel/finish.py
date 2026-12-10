@@ -1,0 +1,163 @@
+"""The old-cartoon finish (run on the whole frame) and the captions (burned on top afterwards, so they stay crisp)."""
+import math
+import os
+
+import numpy as np
+import skia
+
+from .geom import Rand
+from .pen import rgba
+from .rig import SAMPLING
+
+FONT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "fonts", "Montserrat-Black.ttf"))
+
+
+class Finish:
+    """Cel shot on film: fine grain, a little gate weave and flicker, soft halation around the lights,
+    uneven paint, a light vignette, the odd speck of dust. Keep it quiet: it should be felt, not noticed."""
+
+    def __init__(self, grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06, vignette=0.2, dust=0.12, seed="finish"):
+        self.grain, self.weave, self.flicker, self.bleed = grain, weave, flicker, bleed
+        self.paper, self.vignette, self.dust, self.seed = paper, vignette, dust, seed
+        self._size = None
+
+    def _setup(self, w, h):
+        self._size = (w, h)
+        g = np.random.default_rng(7)
+        self._grains = []
+        gw, gh = max(2, w // 2), max(2, h // 2)
+        for _ in range(8):
+            a = np.clip(128 + g.normal(0, 46, (gh, gw)), 0, 255).astype(np.uint8)
+            self._grains.append(skia.Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]).copy()))
+        pw, ph = max(2, w // 40), max(2, h // 40)
+        a = np.clip(128 + g.normal(0, 34, (ph, pw)), 0, 255).astype(np.uint8)
+        self._paper = skia.Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]).copy())
+
+    def apply(self, canvas, image, index, w, h):
+        if self._size != (w, h):
+            self._setup(w, h)
+        two = index // 2
+        r = Rand(self.seed, "weave", two)
+        dx, dy = r.n(self.weave * w / 1080.0), r.n(self.weave * w / 1080.0)
+        m = skia.Matrix()
+        m.setTranslate(dx, dy)
+        p = skia.Paint()
+        p.setShader(image.makeShader(skia.TileMode.kClamp, skia.TileMode.kClamp, SAMPLING, m))
+        if self.flicker:
+            k = 1.0 + r.n(self.flicker)
+            p.setColorFilter(skia.ColorFilters.Matrix([k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 1, 0]))
+        canvas.drawPaint(p)
+        if self.bleed:
+            b = skia.Paint()
+            b.setShader(image.makeShader(skia.TileMode.kClamp, skia.TileMode.kClamp, SAMPLING, m))
+            b.setImageFilter(skia.ImageFilters.Blur(9.0 * w / 1080.0, 9.0 * w / 1080.0, skia.TileMode.kClamp))
+            b.setBlendMode(skia.BlendMode.kScreen)
+            b.setAlphaf(self.bleed)
+            canvas.saveLayer(None, b)
+            canvas.drawPaint(skia.Paint(Shader=image.makeShader(skia.TileMode.kClamp, skia.TileMode.kClamp, SAMPLING, m)))
+            canvas.restore()
+        full = skia.Rect.MakeWH(w, h)
+        if self.paper:
+            q = skia.Paint(BlendMode=skia.BlendMode.kSoftLight)
+            q.setAlphaf(self.paper)
+            canvas.drawImageRect(self._paper, full, skia.SamplingOptions(skia.CubicResampler.Mitchell()), q)
+        if self.grain:
+            q = skia.Paint(BlendMode=skia.BlendMode.kOverlay)
+            q.setAlphaf(self.grain)
+            canvas.drawImageRect(self._grains[index % len(self._grains)], full, SAMPLING, q)
+        if self.vignette:
+            q = skia.Paint()
+            R = math.hypot(w, h) / 2
+            q.setShader(skia.GradientShader.MakeRadial(skia.Point(w / 2, h / 2), R, [rgba("#0a0612", 0.0), rgba("#0a0612", 0.0),
+                                                                                    rgba("#0a0612", self.vignette)], [0.0, 0.55, 1.0]))
+            canvas.drawPaint(q)
+        if self.dust:
+            d = Rand(self.seed, "dust", two)
+            if d.chance(self.dust):
+                q = skia.Paint(AntiAlias=True, Color=rgba("#170b08", 0.5))
+                for _ in range(d.i(1, 3)):
+                    canvas.drawCircle(d.u(0, w), d.u(0, h), d.u(0.8, 2.2) * w / 1080.0, q)
+
+
+def chunk_words(words, max_words=4, max_chars=18, pause=0.55, hold=0.8):
+    """Word timings -> caption chunks [(t0, t1, text)]: 1-3 words, broken at punctuation and pauses."""
+    norm = []
+    for w in words:
+        text = (w.get("w") or w.get("word") or w.get("text") or "").strip()
+        if text:
+            norm.append({"w": text, "t0": float(w.get("t0", w.get("s", w.get("start", 0.0)))), "t1": float(w.get("t1", w.get("e", w.get("end", 0.0))))})
+    chunks, cur = [], []
+    for i, w in enumerate(norm):
+        cur.append(w)
+        text = " ".join(x["w"] for x in cur)
+        nxt = norm[i + 1] if i + 1 < len(norm) else None
+        closes = nxt is not None and nxt["w"].rstrip('"”\'')[-1:] in ".!?…" and len(text) + 1 + len(nxt["w"]) <= max_chars + 6
+        ends = w["w"].rstrip('"”\'')[-1:] in ".!?…,;:"
+        full = len(cur) >= max_words or (nxt is not None and len(text) + 1 + len(nxt["w"]) > max_chars)
+        if nxt is None or ends or nxt["t0"] - w["t1"] > pause or len(cur) > max_words or (full and not closes):     # never orphan the last word of a sentence
+            chunks.append([cur[0]["t0"], cur[-1]["t1"], text])
+            cur = []
+    for i, c in enumerate(chunks):
+        end = c[1] + hold
+        if i + 1 < len(chunks):
+            end = min(end, chunks[i + 1][0])
+        c[1] = max(end, c[0] + 0.25)
+    return [tuple(c) for c in chunks]
+
+
+def plan_words(text, t0=0.0, wps=3.0):
+    """No voice yet: spread the script across time by word length (about 3 words a second)."""
+    out, t = [], t0
+    for w in text.split():
+        d = (0.55 + 0.45 * len(w.strip(".,!?;:…\"'")) / 4.7) / wps * 0.86
+        out.append({"w": w, "t0": round(t, 3), "t1": round(t + d, 3)})
+        t += d + (0.3 if w[-1] in ".!?…" else 0.12 if w[-1] in ",;:" else 0.0)
+    return out
+
+
+def caption_typeface(font=None):
+    """The caption face: a font file if one is given, else the system's Futura Bold (the geometric bold the format uses,
+    present on macOS), else the bundled Montserrat Black."""
+    if font:
+        return skia.Typeface.MakeFromFile(font)
+    try:
+        tf = skia.FontMgr().matchFamilyStyle("Futura", skia.FontStyle.Bold())
+        if tf is not None and tf.getFamilyName() == "Futura":
+            return tf
+    except Exception:
+        pass
+    return skia.Typeface.MakeFromFile(FONT)
+
+
+class Caption:
+    """Yellow word-chunks in a geometric bold with a thin ink outline and a small drop shadow, low in the frame,
+    popping in on the word."""
+
+    def __init__(self, font=None, size=64, y=0.8, fill="#f2d81c", outline="#140c10", stroke=12, shadow=5, max_w=0.9):
+        self.tf = caption_typeface(font)
+        self.size, self.y, self.fill, self.outline = size, y, fill, outline
+        self.stroke, self.shadow, self.max_w = stroke, shadow, max_w
+
+    def draw(self, canvas, text, age, w, h, y=None):
+        """Draw on a w x h frame; returns the caption's rect (to check it stays off faces and hands)."""
+        k = w / 1080.0
+        font = skia.Font(self.tf, self.size * k)
+        tw = font.measureText(text)
+        if tw > self.max_w * w:
+            font.setSize(self.size * k * self.max_w * w / tw)
+            tw = font.measureText(text)
+        sz = font.getSize()
+        pop = 1.0 + 0.12 * math.exp(-age / 0.045) * math.cos(age / 0.09 * math.pi) if age < 0.3 else 1.0
+        cx, cy = w / 2, (self.y if y is None else y) * h
+        canvas.save()
+        canvas.translate(cx, cy)
+        canvas.scale(pop, pop)
+        st = skia.Paint(AntiAlias=True, Color=rgba(self.outline), Style=skia.Paint.kStroke_Style, StrokeWidth=self.stroke * k * sz / (self.size * k),
+                        StrokeJoin=skia.Paint.kRound_Join)
+        fi = skia.Paint(AntiAlias=True, Color=rgba(self.fill))
+        x0, base = -tw / 2, sz * 0.36
+        canvas.drawString(text, x0, base + self.shadow * k, font, st)
+        canvas.drawString(text, x0, base, font, st)
+        canvas.drawString(text, x0, base, font, fi)
+        canvas.restore()
+        return (cx - tw / 2, cy - sz * 0.5, cx + tw / 2, cy + sz * 0.55)

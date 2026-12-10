@@ -1,0 +1,93 @@
+---
+name: cel-short
+description: Turn a story into a vertical animated Short that looks hand-drawn, inked on cels and pulled off an old cartoon reel — drawn entirely in code (Python + Skia), no image or video generators. Thin dip-pen ink, flat colour, pink skin against cobalt shadow, big heads with small features, jaws that drop with their beards, snappy cut-out acting, whip transitions, yellow word captions, voice, sound effects and music. Use when the user asks for an old-school / retro / hand-drawn / cel / inked cartoon short, an animated true story, legend or "what if" for Shorts, TikTok or Reels, a code-drawn cartoon, or a 10-second test scene in this style.
+---
+
+# Hand-inked cartoon Shorts, drawn in code
+
+You produce a finished 1080×1920 Short in the old-cartoon look: characters and sets are **drawn by your code** with the `cel` engine in this skill (Skia), posed as jointed cut-outs, shot with a multiplane camera, finished like film and captioned. ElevenLabs (optional) makes the voice, the sounds and the music.
+
+All paths below are relative to this skill folder: `${CLAUDE_SKILL_DIR}` (in a plugin also `${CLAUDE_PLUGIN_ROOT}/skills/cel-short`).
+
+**Be honest about what this is.** The viral references in this style are almost certainly AI stills animated by an image-to-video model: they have 3D camera moves and full animation that code cannot match. This skill makes the *cut-out* version of the look: strong stills, limited animation, fast cutting. It is free, repeatable, editable line by line and needs no GPU. If the user wants the reference fidelity, read `references/hybrid.md` and say what it costs.
+
+## Before you start (once per machine)
+
+1. `ffmpeg` and `uv` on PATH. If one is missing, offer to install it and do it on a yes (macOS: `brew install ffmpeg uv`; Windows: `winget install ffmpeg` and `winget install astral-sh.uv`; Linux: the package manager).
+2. The engine runs through uv, nothing to install by hand: `build.py` starts with a `# /// script` block naming its packages (skia-python, numpy), so `uv run build.py <command>` fetches them on first use. Keep that block when you copy the example. If a later `uv run` sits silent for minutes it is waiting on the package index: `uv run --offline build.py <command>` uses the copies it already has.
+3. ElevenLabs key (optional): the plugin asks for it at install (`/plugin configure kylo-cel-shorts@kylo-cel-shorts`; copied to `~/.config/kylo-cel-shorts/elevenlabs.key`). A key already saved by Kylo 3D Shorts is found too. `python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py check` says whether a key is there. Never ask the user to paste a key into chat. No key: the user records the voice, or the film goes captions-only with simple synthesized sounds.
+
+## The pipeline
+
+Work in a project folder the user can see, e.g. `./shorts/<slug>/`. Stop at every ✋ and wait for a yes.
+
+### 0. Ask four things (one message)
+1. **The story**: a true event, a legend, a "what if", or just a topic. Only a topic → pitch five specific stories to choose from.
+2. **Length**: default 60–90 s, or the **10-second test** first (recommended for a new look or a new cast).
+3. **Voice**: ElevenLabs narration (if a key is set), their own recording, or captions only.
+4. **Uploads**: reference frames to study, a sound-effects pack, music.
+
+You decide the era, cast, locations and palette from the story. If they give reference frames, look at them at full size, then zoomed in: how the strokes taper, where the shadows break, what happens at the edge of a colour.
+
+### 1. Script and titles ✋
+Read `references/script.md`. Write `script.txt`, **one clause per line**, about 3 words per second (≈180 words a minute), opening inside the worst or strangest moment in the present tense. True story: check every claim and list what you could not confirm. Give three titles built on an action or an outcome. Show it and wait.
+
+### 2. Voice and timings
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py voices --search "dry storyteller"            # pick a voice
+python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py voice script.txt . [--voice ID]             # A: voice.wav + words.json
+uv run --with mlx-whisper python ${CLAUDE_SKILL_DIR}/scripts/voice.py words voice.mp3 .   # B: their recording (faster-whisper off Apple Silicon)
+python3 ${CLAUDE_SKILL_DIR}/scripts/voice.py plan script.txt .                            # C: no voice yet / captions only
+python3 ${CLAUDE_SKILL_DIR}/scripts/voice.py tighten . --target 60                        # after A or B: close the pauses, land on the length
+```
+A generated narrator reads at about 2.2 words a second with half-second pauses, so a 180-word script comes back near 80 seconds. `tighten` cuts the dead air and speeds the read up by at most 1.2× (pitch kept), and moves `words.json` with it; the untouched take stays as `voice_raw.wav`. If it is still long at 1.2×, cut lines from the script.
+`words.json` is the clock: shots, gestures and captions are tied to word times. Tell the user what you are about to spend before the first ElevenLabs call in a project.
+
+### 3. Cast, sets and palette ✋
+Read `references/style.md`, `references/cast.md`, `references/sets.md`. Copy `examples/telegram/build.py` into the project as `build.py` and rewrite it: **a new cast, new sets and a new locked palette for every story**. Then:
+```bash
+uv run build.py cast        # out/cast.jpg: each lead's five head drawings + the palette
+```
+Open `out/cast.jpg` yourself first and check it against `style.md` (silhouettes differ, heads oversized, features crowded to the middle, line 3–5 px, nails stop at the fingertip). Show it and wait.
+
+### 4. Shot list with one still per shot ✋
+Read `references/acting.md`. Break the script into clauses: subject, expression, body action, camera move. Write the shots in `build.py`, then:
+```bash
+uv run build.py stills      # out/stills/*.png + out/sheet.jpg, prints QA lines
+```
+Look at every still. Show `out/sheet.jpg` with the shot list and wait.
+
+### 5. Render and check (QA is mandatory)
+```bash
+uv run build.py render --half               # fast draft: check motion first
+uv run build.py contact --every 0.5         # a frame every half second across the film
+uv run build.py strip <shot> --from 0.3 --to 1.1    # frame by frame through a snap, a hand-over, a whip
+uv run build.py render                      # final picture: out/video.mp4 (about 3 s of render per second of film on Apple Silicon)
+uv run build.py render --only shock,read    # after a fix: re-render just those shots
+```
+`render` prints the numbers the format lives on: average shot length (target ≈2.3 s), movement (95 %+ of frames), sounds per 10 s (≈8), and warnings (a set layer that does not cover the frame, a caption sitting on a face or a hand, a shot that sits still). Fix everything it prints, then open the contact sheet and the strips of every key action. Run long renders in the background.
+
+### 6. Sound, last ✋
+Read `references/sound.md`.
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py sfx out/events.json sfx/                       # one sound per event name (or use the user's pack: put its files in sfx/)
+python3 ${CLAUDE_SKILL_DIR}/scripts/eleven.py music "<mood, instruments, tempo>" music.mp3 --seconds <film length + 4>
+uv run ${CLAUDE_SKILL_DIR}/scripts/mix.py --video out/video.mp4 --events out/events.json \
+    --voice voice.wav --sfx sfx/ --music music.mp3 --out final.mp4
+```
+Every sound lands on its impact frame and is levelled under the measured speech; the music is ducked; the mix is −14 LUFS.
+
+### 7. Hand over, honestly
+Give the user `final.mp4`, the three titles, and a short list of **what came out weaker than planned** (a hand that reads stiff, a wide shot that is thin on detail, a face that is not yet distinct). Then the rules in `references/publish.md`.
+
+## Optional: copy the numbers of a reference
+`uv run ${CLAUDE_SKILL_DIR}/scripts/measure.py reference.mp4` prints cut rate, palette, brightness and loudness. Run it on your render too.
+
+## Rules
+- Draw everything in code through the pen: no image generators, stock art or photos in this pipeline (the hybrid route is a separate, explicit choice).
+- An original cast and new sets for every story; the drawing style stays. Never copy characters from references or existing channels.
+- No real living people. Dead historical figures may appear as caricatures. True stories: check the facts, flag what you could not confirm.
+- Every ink line goes through `pen.ink`; never thicker than about 5 px at 1080 wide. Thick uniform outlines look like stickers.
+- Reseed at the start of every part (the rig does it for you): if a drawing shimmers, something is drawn with an unseeded random.
+- Captions stay off faces and hands.
+- Always look at the stills, the contact sheet and the strips before you say it is done.
