@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""MILLION shared shot plan, local 3D import, and deterministic FFmpeg assembly."""
+"""MILLION shared shot plan, 2D/2.5D timeline and deterministic FFmpeg assembly."""
 import argparse
 import json
 import math
-import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
-import zipfile
 
 FPS = 30
 BEATS = {"hook", "setup", "escalation", "reveal", "payoff"}
-ENGINES = {"skia", "three", "motion"}
+ENGINES = {"skia", "multiplane"}
 ROOT = Path(__file__).resolve().parents[2]
 
 def run(*args):
@@ -87,7 +85,7 @@ def validate(path, require_media=False):
     if shots[0]["end"] > 90:
         warnings.append("Opening shot >3s; check the hook at phone size")
     if len({s["engine"] for s in shots}) == 1:
-        warnings.append("Single renderer: valid fallback, not a hybrid picture")
+        warnings.append("Single shot mode: valid when appropriate; both modes use Skia")
     for w in warnings:
         print("WARN:", w)
     print(f"OK: {len(shots)} shots, {end/FPS:.2f}s")
@@ -175,53 +173,17 @@ def assemble(path, audio, output):
         shutil.copyfile(staged, output)
     print(output)
 
-def import3d(archive, dest):
-    if dest.exists():
-        raise ValueError("Destination exists; will not overwrite")
-    if not dest.resolve().is_relative_to((ROOT/".million-local").resolve()):
-        raise ValueError("Import under repository .million-local/ only")
-    with zipfile.ZipFile(archive) as z:
-        selected = []
-        for item in z.infolist():
-            parts = item.filename.replace("\\","/").split("/")
-            if item.is_dir() or "templates" not in parts: continue
-            idx = parts.index("templates")
-            tail = parts[idx+1:]
-            if not tail or tail[0] not in {"bridge","audio","scripts"}: continue
-            if any(p in {"",".",".."} for p in tail) or item.file_size>5_000_000:
-                raise ValueError("Unsafe template path/size")
-            if tail[-1].endswith((".ts",".tsx",".py",".mjs",".md")):
-                selected.append((item,tail))
-        if not any(t==["bridge","Bridge.tsx"] for _,t in selected):
-            raise ValueError("Missing bridge template")
-        if sum(i.file_size for i,_ in selected)>20_000_000:
-            raise ValueError("Template archive too large")
-        dest.mkdir(parents=True)
-        for item,tail in selected:
-            out=dest.joinpath("src","videos",*tail) if tail[0]=="bridge" else dest.joinpath(*tail)
-            out.parent.mkdir(parents=True,exist_ok=True)
-            out.write_bytes(z.read(item))
-    src=dest/"src"
-    (src/"index.ts").write_text('import {registerRoot} from "remotion";\nimport {Root} from "./Root";\nregisterRoot(Root);\n')
-    (src/"Root.tsx").write_text('import React from "react";\nimport {Composition} from "remotion";\nimport {BridgeShort, BRIDGE_FRAMES} from "./videos/bridge/Bridge";\nexport const Root=()=> <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920}/>;\n')
-    (dest/"public").mkdir()
-    write_json(dest/"package.json",{"name":"million-local-three","private":True,"scripts":{"studio":"remotion studio src/index.ts","render":"remotion render src/index.ts BridgeShort"}})
-    (dest/"README.md").write_text("""# Local 3D template\nImported from your supplied Claude ZIP. The archive README identifies its code as MIT; preserve notices and verify original license before redistribution. This copy is local only.\n\nInstall compatible Node dependencies:\n\nnpm install react react-dom remotion @remotion/cli @remotion/three @react-three/fiber @react-three/postprocessing three postprocessing\n\nThe Remotion packages must share a version and React/Fiber must satisfy their peer dependencies. Download the CC0 Kenney model packs required by world.ts and put the listed GLB files in public/bridge/kenney/. They are absent from the source ZIP. Then npm run studio. For a new episode adapt the world, cast, artwork and story files. Render a shot with npx remotion render src/index.ts BridgeShort output.mp4 --frames=START-END (END inclusive). No automatic story conversion; test rendering locally.\n""")
-    print(f"Imported {len(selected)} production files into {dest}; no reference reports copied.")
-
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     sub=ap.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("init"); p.add_argument("folder",type=Path)
     p=sub.add_parser("check"); p.add_argument("manifest",type=Path); p.add_argument("--media",action="store_true")
     p=sub.add_parser("assemble"); p.add_argument("manifest",type=Path); p.add_argument("--audio",type=Path,required=True); p.add_argument("--out",type=Path,required=True)
-    p=sub.add_parser("import3d"); p.add_argument("archive",type=Path); p.add_argument("destination",type=Path)
     a=ap.parse_args()
     try:
         if a.cmd=="init": init(a.folder)
         elif a.cmd=="check": validate(a.manifest,a.media)
         elif a.cmd=="assemble": assemble(a.manifest,a.audio,a.out)
-        else: import3d(a.archive,a.destination)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as e:
         ap.exit(1,f"ERROR: {e}\n")
 
