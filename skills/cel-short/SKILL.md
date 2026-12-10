@@ -13,7 +13,7 @@ All paths below are relative to this skill folder: `${CLAUDE_SKILL_DIR}` (in a p
 
 ## TikTok production profile
 
-For every publishable TikTok, also read `../million-story/TIKTOK.md`. Research available sounds for the target region and story; run the documented sound selector on verified candidates, use licensed music or native in-app attachment instructions, and run final `check_tiktok.py --strict --audio-qc`. Preserve the original cel look and never claim guaranteed reach.
+For every publishable TikTok, also read `../million-story/TIKTOK.md` and `../million-story/HYBRID.md`. Plan five motion-only hybrid shots for a full episode with approved budget; all plates and fallbacks are code-drawn. Use APIMart Wan 2.6 Flash 1080p silent 2s by default; no paid calls without approval. Research available sounds for the target region and story; run the documented sound selector on verified candidates, use licensed music or native in-app attachment instructions, and run final `check_tiktok.py --strict --audio-qc`. Preserve the original cel look and never claim guaranteed reach.
 
 ## Before you start (once per machine)
 
@@ -63,7 +63,7 @@ Read `references/acting.md`. Break the script into clauses: subject, expression,
 ```bash
 uv run build.py stills      # out/stills/*.png + out/sheet.jpg, prints QA lines
 ```
-Look at every still. Show `out/sheet.jpg` with the shot list and wait.
+Look at every still. Show `out/sheet.jpg` with the shot list and five proposed hybrid shots, their costs, and the code fallbacks. Wait for approval before any paid API request.
 
 ### 5. Render and check (QA is mandatory)
 ```bash
