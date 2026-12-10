@@ -26,9 +26,11 @@ about 3 words a second (180 words a minute), one clause per line. For a true sto
 you could not confirm, and put no living person on screen. Give me three titles built on an action or an outcome.
 
 3. THE CAST
-An original cast and new sets for every story; the drawing style stays. Each character gets a silhouette I could
-pick out across a room and one feature I will remember. Heads oversized and uneven, small features crowded toward
-the middle. Age and weight live in the shape of the face: second chin, stacked eye bags, folds from nose to jowl.
+Draw the people of each story in a consistent cel style. For historical leads, cite the most reliable likeness
+references you can find. Record what you can see there and what you reconstruct, including period clothing.
+Preserve two or three recognizable traits while drawing a caricature with readable eyes, a clear silhouette
+and one restrained costume accent. Make gestures specific to the person and the scene. Show me a wide still
+and a close-up under the original warm light and cool shadows before we lock the cast.
 Eyes: hooded lids, lilac whites, heavy lash line. Facial hair: solid shapes with barbed edges.
 At least five head drawings per lead: neutral, blink, anger, smug or joy, shock (grief or fear if the story needs
 it). Shock = big lilac discs with pinprick pupils. Anger = inner brows down, pupils small.
@@ -39,8 +41,8 @@ Hands: one lit, one shaded; padded joints, knuckle bumps, crease marks, short na
 4. INK, COLOUR, SETS
 - Ink 3-5 px at 1080 wide, at every scale. Every line swells, wobbles slightly and tapers to a point; outlines have
   small breaks. Main ink #170b08, finest marks in #4d140a slightly translucent.
-- Lock four or five story colours first: a cobalt or periwinkle, ONE warm skin for the whole cast, a cream or lilac
-  pale, one or two accents. Flat fills. Skin gets one darker shade for cast shadows.
+- Lock a scene palette with cool shadows, warm light, and restrained costume accents. Choose separate skin and hair
+  colours for each person. Use flat fills with cool shadow bands and preserve visible texture in both light and shade.
 - Texture is small: pores and ticks on skin, rows of short dashes on hair and wool, real plaid, masonry in courses
   with branching cracks, plank seams with a few grain marks. No long hatching.
 - Light and shadow are two flat tones with a hard diagonal edge. Night: salmon light on cobalt shadow, a pale moon

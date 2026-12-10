@@ -9,20 +9,20 @@ Decoded from reference frames at full size and zoomed in. Check your own stills 
 - Colours: `#140c10` (`INK`) for the line, dark red `#4d140a` (`FINE`) or `#6a1f33` for stubble and the finest marks.
 
 ## Colour
-The references run on one chord: **pink skin, cobalt shadow, peach light**. Sampled from them:
+Use the original `examples/eiffel` as the baseline for brightness, tonal separation and film texture. The light stays warm, the shadows cool and the ink readable on a small screen. Pick skin, hair and clothing colours per character and period within that lighting system. These are sample swatches from the original:
 
 | | hex | where |
 |---|---|---|
-| skin | `#ec8591` | every face and hand, **flat**: no shadow wedge down the face |
+| skin | `#ec8591` | a sample warm skin midtone; choose the appropriate flat midtone for each person |
 | blush | `#e2604c` | cheeks and noses, as a blotch with a speckled edge and pale flecks (`blush()`); the nose itself is a flat orange shape |
 | cobalt | `#30467a` – `#39558f` | walls, floors and ceilings out of the sun |
 | periwinkle | `#7b97c8` | shirts, zinc, pale blue things |
 | peach | `#f6c58f` | wherever sunlight lands, as hard-edged bars and patches |
-| hair | `#27408f` | black hair is drawn blue with black tick strokes |
+| hair | `#27408f` | a cool black hair swatch; use the actual hair colour as the starting point |
 | accent | one or two | a brick red, a mustard, a plaid |
 
-- **Lock the palette before drawing** and put it in `film.cast(..., palette=…)`. Five colours and ink; a sixth is usually mud.
-- **Flat fills.** No gradients on characters, no darker skin shade for modelling. A character in shadow is regraded whole (`grade`), not shaded by hand. The far hand may be one step deeper (`#dc6f84`).
+- **Lock the scene palette before drawing** and put representative colours in `film.cast(..., palette=…)`. Keep scene colours coherent and give each character one readable costume accent.
+- **Flat fills and a cool shadow band.** Use `puppet.lit` for the edges that turn away from the light and `grade` when the entire figure moves into shade. Keep the far hand a step deeper in the same skin palette. Check that the face, hair and cloth still hold texture in both light and shadow.
 - Eye whites are **lilac** (`LILAC`), never white.
 - Hair, brows and moustaches are solid shapes with dark tick strokes inside (`pen.dashes(..., color=INK)`); whiskers and beards get a barbed edge.
 
@@ -67,12 +67,12 @@ What this still does not give: a low or high camera angle on a whole body, a fig
 ## Proportions
 - **Small heads on big bodies.** A lead's head is a fifth to a quarter of the figure. Shoulders are two to three heads wide, an arm is as thick as a neck, a hand is as large as a face. Slim characters keep the wide shoulders and get long legs.
 - In a close-up the body still fills the bottom half of the frame: a wall of shirt or waistcoat under a face.
-- On the face the features are **small and close together**, with a lot of empty skin around them: a big jaw, a high forehead.
+- Choose the balance between compact features and a readable eye shape from the person’s likeness. Keep a clear forehead, cheek or jaw shape so the face reads from its large forms.
 - **Hands are drawn, not implied**: fingers of different lengths, a pale outlined nail on each, crease lines on the knuckles, a palm that narrows to a wrist. They come from a traced sheet of drawings, so they look drawn (`cast.md`). A hand that holds something has its fingers on the thing.
 - Every character has a silhouette you could pick out from across the room and one feature you remember (see `cast.md`).
 
 ## Finish
-`Finish()` runs on the whole frame: fine grain, a pixel of gate weave on twos, slight flicker, a little halation around the lights, uneven paint, a light vignette, rare dust. It should be felt, not noticed; on very pale pictures use `Finish(grain=0.06)`. Captions are burned **after** the finish so the type stays crisp.
+`Finish()` runs on the whole frame: fine grain, a pixel of gate weave on twos, slight flicker, a little halation around the lights, uneven paint, a light vignette, rare dust. It should be felt, not noticed; on very pale pictures use `Finish(grain=0.06)`. For a style check use the original Eiffel finish and compare a wide shot and a close-up at phone size. Look for detail in pale fabrics and sky highlights, clear eyes under hats, and tonal separation in dark coats. Captions are burned **after** the finish so the type stays crisp.
 
 ## Captions
 Yellow (`#f2d81c`) chunks of 1–3 words in a geometric bold (Futura Bold when the system has it, otherwise the bundled Montserrat Black), about 64 px at 1080 wide, with a thin ink outline and a small drop shadow, at `y = 0.70`, with steady scale during each cue. Use an explicit line break for a short two-line opening; move one shot's captions with `cap_y=` only to keep them off a face or a hand.

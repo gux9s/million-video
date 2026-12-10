@@ -1,12 +1,30 @@
 # The cast: recognizable before anybody says a word
 
-Design an original cast for every story. The drawing style stays the same across films; the people never repeat. Leave characters from reference images and existing channels alone.
+Draw the people who belong to each story. Use the same ink, texture and lighting language across episodes and design each face, build and outfit for its own subject.
+
+## Historical likeness
+
+Use period photographs, portraits, museum collections or other attributable likeness references when available. Check the person's identity and, where possible, the age and date in the image. Note the source, the visible traits you retain and the costume or anatomy details you reconstruct in `FACTS.md`. A studio portrait can establish a face without establishing what the person wore at the event.
+
+Choose two or three visible anchors such as the hairline, length of the nose, jaw shape, build, facial hair or documented eyewear. Exaggerate those anchors within the style so the caricature still reads as that person. If likeness evidence is sparse, record the uncertainty and design a period-appropriate interpretation. For fictional characters, invent the anchors from the role and setting.
 
 ## Design, on paper first
-For each character write three lines before any code:
-1. **Silhouette**: the head shape and the body block. All jaw. Tall and narrow. A pear. A brick with a small head. No two alike.
-2. **One feature**: a nose that enters the shot before he does, a single gold tooth, a beard that hides the neck, round spectacles, a hat that sits too high.
-3. **Age and weight in the face shape**: second chin, stacked bags under the eyes, folds running from nose to jowl, wrinkles that follow the skull.
+
+| Choose for each lead | Check in the frame |
+|---|---|
+| Head and body silhouette | The head, shoulders and clothing outline are readable on a phone-sized wide shot. |
+| Two or three likeness anchors | The close-up preserves the distinctive relationship between the nose, eyes, jaw and hairline. |
+| One costume accent | A collar, scarf, hat shape or trim gives the eye a place to land and fits the period. |
+| Age, posture and one acting habit | A chin lift, a sidelong look or a restrained hand gesture arises from that character and the scene. |
+
+### Two visual studies
+
+[Reporter and Violetta alongside the Eiffel example](../assets/cast-design-studies.jpg)
+
+- **Reporter.** Clear eye shapes, clean divisions between hair, face and clothing, and a crisp gesture are useful starting points. Round glasses and a visor belong to this study; include eyewear in a historical lead only when it fits the likeness evidence or is documented as part of the production design.
+- **Violetta.** A soft asymmetry, one contrasting accessory and a controlled expression add personality. Adapt the shape and accent to what the actual character wore and how they move in the scene.
+
+The studies are fictional design experiments. The Eiffel example remains a caricature of Victor Lustig. A historical episode uses its own cast. Check faces and poses in the original Eiffel light before deciding the character needs a stronger colour or outline.
 
 Leads are drawn in full detail. Extras use the same pen with fewer marks: a single drawing (`prop(...)`) with a breathing bob.
 
@@ -95,10 +113,10 @@ p.part("cap",  amos_cap,  (-280, -180, 280, 70),  parent="head", at=(0, -496), z
 
 ## Checklist for the cast sheet (`build.py cast`)
 - [ ] every lead reads from its silhouette alone; no two share one
-- [ ] heads oversized, features small and close together
+- [ ] documented likeness anchors survive the exaggeration in the close-up
 - [ ] one memorable feature each
 - [ ] five expressions that are visibly different at thumbnail size
 - [ ] line 3–5 px, with breaks and tapers
-- [ ] one skin colour for the whole cast, shadows in one darker shade
+- [ ] individual skin and costume colours share the same warm light and cool shadow
 - [ ] nails stop at the fingertips; one hand lit, one shaded
-- [ ] nothing copied from a reference or an existing channel
+- [ ] archival references and uncertain costume or likeness details are recorded

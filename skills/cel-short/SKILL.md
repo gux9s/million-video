@@ -1,6 +1,6 @@
 ---
 name: cel-short
-description: Turn a story into a vertical animated Short that looks hand-drawn, inked on cels and pulled off an old cartoon reel — drawn entirely in code (Python + Skia), no image or video generators. Thin dip-pen ink, flat colour, pink skin against cobalt shadow, big heads with small features, jaws that drop with their beards, snappy cut-out acting, whip transitions, yellow word captions, voice, sound effects and music. Use when the user asks for an old-school / retro / hand-drawn / cel / inked cartoon short, an animated true story, legend or "what if" for TikTok Creator Rewards, a code-drawn cartoon, or a 10-second test scene in this style.
+description: Turn a story into a vertical animated Short that looks hand-drawn, inked on cels and pulled off an old cartoon reel — drawn entirely in code (Python + Skia), no image or video generators. Thin dip-pen ink, flat colour, warm light and cobalt shadow, recognizable historical caricatures, jaws that drop with their beards, snappy cut-out acting, whip transitions, yellow word captions, voice, sound effects and music. Use when the user asks for an old-school / retro / hand-drawn / cel / inked cartoon short, an animated true story, legend or "what if" for TikTok Creator Rewards, a code-drawn cartoon, or a 10-second test scene in this style.
 ---
 
 # TikTok stories in hand-inked cel animation
@@ -27,7 +27,7 @@ Work in a project folder the user can see, e.g. `./shorts/<slug>/`. Stop at ever
 3. **Voice**: ElevenLabs narration (if a key is set), their own recording, or captions only.
 4. **Uploads**: reference frames to study, a sound-effects pack, music.
 
-You decide the era, cast, locations and palette from the story. If they give reference frames, look at them at full size, then zoomed in: how the strokes taper, where the shadows break, what happens at the edge of a colour.
+Build the cast from the people and setting of this story. When the story is historical, check likeness references for each named lead independently of the event's sources. Study supplied references at full size for silhouette and again up close for line and texture.
 
 ### 1. Script and titles ✋
 Read `references/script.md`. Write `script.txt`, **one clause per line**, about 3 words per second (≈180 words a minute), opening inside the worst or strangest moment in the present tense. True story: check every claim and list what you could not confirm. Give three titles built on an action or an outcome. Show it and wait.
@@ -44,11 +44,15 @@ A generated narrator reads at about 2.2 words a second with half-second pauses, 
 `words.json` is the clock: shots, gestures and captions are tied to word times. Tell the user what you are about to spend before the first ElevenLabs call in a project.
 
 ### 3. Cast, sets and palette ✋
-Read `references/style.md`, `references/cast.md`, `references/sets.md`. Copy `examples/telegram/build.py` into the project as `build.py` and rewrite it: **a new cast, new sets and a new locked palette for every story**. Then:
+Read `references/style.md`, `references/cast.md`, `references/sets.md`. For each historical lead, record likeness sources, recognizable traits and any uncertain or reconstructed details in `FACTS.md`. Preserve the person's recognizable silhouette and face while simplifying them into a cel caricature.
+
+Take the readable eyes and bold shape grouping from the Reporter study. Take one restrained accent from the Violetta study, such as a softly asymmetric shape or a small contrasting costume detail. Apply those principles to the individual rather than assigning the same glasses, beret, colours or gesture to every lead. Keep the original Eiffel rendering's balanced brightness, cool shadows, warm light and fine film texture. The studies are pictured in `assets/cast-design-studies.jpg`.
+
+Copy `examples/telegram/build.py` into the project as `build.py` and rewrite it for the cast, sets and local colours of this story. Then:
 ```bash
 uv run build.py cast        # out/cast.jpg: each lead's five head drawings + the palette
 ```
-Open `out/cast.jpg` yourself first and check it against `style.md` (silhouettes differ, heads oversized, features crowded to the middle, line 3–5 px, nails stop at the fingertip). Show it and wait.
+Open `out/cast.jpg` and compare the drawn leads with the likeness notes. Check their faces in close-up, then compare their silhouettes and costume accents in a wide still at phone size. Show the cast sheet and wait.
 
 ### 4. Shot list with one still per shot ✋
 Read `references/acting.md`. Break the script into clauses: subject, expression, body action, camera move. Write the shots in `build.py`, then:
@@ -91,7 +95,7 @@ Run `python3 "${CLAUDE_SKILL_DIR}/scripts/check_tiktok.py" final.mp4` on each fu
 
 ## Rules
 - Draw everything in code through the pen: no image generators, stock art or photos in this pipeline (the hybrid route is a separate, explicit choice).
-- An original cast and new sets for every story; the drawing style stays. Never copy characters from references or existing channels.
+- Draw each story’s own cast and sets with the same visual language. Use archival references for likeness, and draw the production artwork in the cel engine.
 - No real living people. Dead historical figures may appear as caricatures. True stories: check the facts, flag what you could not confirm.
 - Every ink line goes through `pen.ink`; never thicker than about 5 px at 1080 wide. Thick uniform outlines look like stickers.
 - Reseed at the start of every part (the rig does it for you): if a drawing shimmers, something is drawn with an unseeded random.
