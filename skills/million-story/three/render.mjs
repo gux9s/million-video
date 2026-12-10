@@ -46,6 +46,6 @@ try{
   const png=await page.evaluate(i=>window.draw(i),f);
   await writeFile(join(tmp,String(f).padStart(6,'0')+'.png'),Buffer.from(png,'base64'));
  }
- const p=spawnSync('ffmpeg',['-v','error','-n','-framerate','30','-i',join(tmp,'%06d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-crf','17',resolve(output)],{stdio:'inherit'});
+ const p=spawnSync('ffmpeg',['-v','error','-n','-framerate','30','-i',join(tmp,'%06d.png'),'-c:v','libx264','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-pix_fmt','yuv420p','-preset','slow','-crf','15','-profile:v','high','-maxrate','18M','-bufsize','36M','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',resolve(output)],{stdio:'inherit'});
  if(p.status!==0)throw Error('FFmpeg render failed');
 }finally{await browser?.close();server.close();await rm(tmp,{recursive:true,force:true})}
