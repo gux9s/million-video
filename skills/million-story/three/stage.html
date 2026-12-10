@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#252d52}canvas{display:block}</style><script type="module">
+import * as THREE from '/three.module.js';
+const W=1080,H=1920;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});
+renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,0.1,1000);
+camera.position.z=100;
+const loader=new THREE.TextureLoader();
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+let spec, layers=[];
+window.init=async s=>{
+  spec=s;scene.background=new THREE.Color(s.background||'#252d52');
+  for(const [i,l] of s.layers.entries()){
+    const tex=await loader.loadAsync('/art/'+l.file.split('/').map(encodeURIComponent).join('/'));
+    tex.colorSpace=THREE.SRGBColorSpace;
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(l.width,l.height),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+    mesh.renderOrder=i;scene.add(mesh);layers.push({mesh,l});
+  }
+};
+function sample(keys,t,defaults){
+  if(!keys?.length)return defaults;
+  const k=keys.findIndex(x=>x.frame>=t);
+  if(k<=0)return {...defaults,...keys[k===-1?keys.length-1:0]};
+  const a={...defaults,...keys[k-1]},b={...defaults,...keys[k]};
+  const u=ease((t-a.frame)/(b.frame-a.frame));
+  return Object.fromEntries(Object.keys(defaults).map(n=>[n,lerp(a[n],b[n],u)]));
+}
+window.draw=frame=>{
+ const c=sample(spec.camera,frame,{x:0,y:0,zoom:1});
+ for(const {mesh,l} of layers){
+   const a=sample(l.keys,frame,{x:0,y:0,scale:1,rotation:0,opacity:1});
+   const d=l.depth||1;
+   mesh.position.set(l.x+a.x-c.x/d,-l.y-a.y+c.y/d,0);
+   mesh.scale.setScalar(a.scale*c.zoom);mesh.rotation.z=-a.rotation*Math.PI/180;
+   mesh.material.opacity=a.opacity;
+ }
+ renderer.render(scene,camera);
+ return renderer.domElement.toDataURL('image/png').split(',')[1];
+};
+</script>
