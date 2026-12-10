@@ -5,7 +5,7 @@
 """Sound comes last: put the voice, one sound per event and the music under the finished picture.
 
   uv run mix.py --video out/video.mp4 --events out/events.json --out final.mp4 \
-        [--voice voice.wav] [--sfx sfx/] [--music music.mp3] [--sfx-db -8] [--music-db -21] [--lufs -14]
+        [--voice voice.wav] [--sfx sfx/] [--music music.mp3] [--sfx-db -8] [--music-under 18] [--lufs -14]
 
 Where each event's sound comes from, in order:
   1. sfx/manifest.json written by `eleven.py sfx` (event name -> file);
