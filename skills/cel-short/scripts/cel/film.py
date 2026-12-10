@@ -397,14 +397,21 @@ class Film:
         print("plate ->", p)
         return p
 
-    def contact(self, every=0.5, scale=0.5):
-        """A frame every `every` seconds across the whole film -> out/contact.jpg."""
+    def contact(self, every=0.5, scale=0.5, first=None):
+        """Sample the whole film or just the opening on a contact sheet."""
+        if not np.isfinite(every) or every <= 0 or not self.shots:
+            raise SystemExit("contact needs a positive sampling interval and at least one shot")
+        if first is not None and (not np.isfinite(first) or first <= 0):
+            raise SystemExit("--first needs a positive duration in seconds")
         cells, T = [], 0.0
-        while T < self.duration:
+        end = self.duration if first is None else min(self.duration, first)
+        while T < end:
             i, f = self.at(T)
             cells.append((self.frame(i, f, scale)[0], "%.1fs %s" % (T, self.shots[i].name)))
             T += every
-        print("contact sheet ->", self._sheet(cells, os.path.join(self.out, "contact.jpg"), cols=6, tw=270))
+        name = "contact.jpg" if first is None else "contact-opening.jpg"
+        os.makedirs(self.out, exist_ok=True)
+        print("contact sheet ->", self._sheet(cells, os.path.join(self.out, name), cols=6, tw=270))
 
     def strip(self, name, t0=None, t1=None, step=None, scale=0.5):
         """Frame-by-frame strip of one action (step defaults to 2 frames). The way to check a snap, a hand-over, a whip."""
@@ -439,7 +446,7 @@ class Film:
         elif cmd == "stills":
             self.stills()
         elif cmd == "contact":
-            self.contact(opt("--every", 0.5, float))
+            self.contact(opt("--every", 0.5, float), first=opt("--first", None, float))
         elif cmd == "strip":
             self.strip(a[0], opt("--from", None, float), opt("--to", None, float), opt("--step", None, float))
         elif cmd == "plate":
@@ -461,7 +468,7 @@ class Film:
             self.write_meta()
             print("wrote events.json and captions.srt in", self.out)
         else:
-            raise SystemExit("usage: build.py cast | stills | contact [--every s] | strip <shot> [--from s --to s --step s] | frame <t> | "
+            raise SystemExit("usage: build.py cast | stills | contact [--every s] [--first s] | strip <shot> [--from s --to s --step s] | frame <t> | "
                              "plate <shot> [--at s] | animatic [--first seconds] [--voice file] | "
                              "render [--half] [--only a,b] [--workers n] | pace | qa | meta")
 

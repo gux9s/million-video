@@ -147,7 +147,7 @@ w = rel("sale")
 
 
 @shot("sale", "cut", [(0.0, "Paris square ambience in the 1920s, distant motor cars, pigeons, light breeze"),
-                      (w(0, 3), "cartoon ta-da, two muted trumpet notes, short")], cap_y=0.72)
+                      (w(0, 3), "cartoon ta-da, two muted trumpet notes, short")])
 def sale(fr, w=w):
     t, t2 = fr.t, fr.t2
     if fr.clip(take("sale"), start=0.1, speed=1.25):                             # hybrid: a generated take, if there is one
@@ -974,6 +974,11 @@ film.cast([("LUSTIG, the con man: long chin, needle moustache, eyes never fully 
           palette={"cobalt": COBALT, "periwinkle": PERI, "skin": SKIN, "blush": BLUSH, "peach": PEACH, "brick": BRICK, "ochre": OCHRE, "ink": INK})
 
 film.words(WORDS)
+# Set the premise on screen while the wide shot establishes the landmark.
+# Keep the rest of the cues tied to the original word timings.
+scrap_reveal = said(1)
+film.captions([(0.0, scrap_reveal, "A man is selling\nthe Eiffel Tower.")] +
+              [(start, end, text) for start, end, text in film.caps if start >= scrap_reveal])
 
 if __name__ == "__main__":
     film.run()

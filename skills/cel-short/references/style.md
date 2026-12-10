@@ -75,7 +75,7 @@ What this still does not give: a low or high camera angle on a whole body, a fig
 `Finish()` runs on the whole frame: fine grain, a pixel of gate weave on twos, slight flicker, a little halation around the lights, uneven paint, a light vignette, rare dust. It should be felt, not noticed; on very pale pictures use `Finish(grain=0.06)`. Captions are burned **after** the finish so the type stays crisp.
 
 ## Captions
-Yellow (`#f2d81c`) chunks of 1–3 words in a geometric bold (Futura Bold when the system has it, otherwise the bundled Montserrat Black), about 64 px at 1080 wide, with a thin ink outline and a small drop shadow, at `y = 0.70`, popping in on the word. Same place in every shot; move one shot's captions with `cap_y=` only to keep them off a face or a hand.
+Yellow (`#f2d81c`) chunks of 1–3 words in a geometric bold (Futura Bold when the system has it, otherwise the bundled Montserrat Black), about 64 px at 1080 wide, with a thin ink outline and a small drop shadow, at `y = 0.70`, with steady scale during each cue. Use an explicit line break for a short two-line opening; move one shot's captions with `cap_y=` only to keep them off a face or a hand.
 
 ## The failures you will see first
 | What you see | Cause |

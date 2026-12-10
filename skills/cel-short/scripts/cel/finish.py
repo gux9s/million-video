@@ -164,11 +164,10 @@ def caption_typeface(font=None):
 
 
 class Caption:
-    """Yellow word-chunks in a geometric bold with a thin ink outline and a small drop shadow, low in the frame,
-    popping in on the word."""
+    """Steady, outlined captions with explicit line breaks for short opening titles."""
 
-    def __init__(self, font=None, size=64, y=0.70, fill="#f2d81c", outline="#140c10", stroke=12, shadow=5, max_w=0.68, x=0.46):
-        self.x = x
+    def __init__(self, font=None, size=64, y=0.70, fill="#f2d81c", outline="#140c10", stroke=12, shadow=5, max_w=0.68, x=0.46, animate=False):
+        self.x, self.animate = x, animate
         self.tf = caption_typeface(font)
         self.size, self.y, self.fill, self.outline = size, y, fill, outline
         self.stroke, self.shadow, self.max_w = stroke, shadow, max_w
@@ -177,12 +176,17 @@ class Caption:
         """Draw on a w x h frame; returns the caption's rect (to check it stays off faces and hands)."""
         k = w / 1080.0
         font = skia.Font(self.tf, self.size * k)
-        tw = font.measureText(text)
+        lines = text.splitlines() or [""]
+        widths = [font.measureText(line) for line in lines]
+        tw = max(widths)
         if tw > self.max_w * w:
             font.setSize(self.size * k * self.max_w * w / tw)
-            tw = font.measureText(text)
+            widths = [font.measureText(line) for line in lines]
+            tw = max(widths)
         sz = font.getSize()
-        pop = 1.0 + 0.12 * math.exp(-age / 0.045) * math.cos(age / 0.09 * math.pi) if age < 0.3 else 1.0
+        pop = 1.0
+        if self.animate and age < 0.3:
+            pop += 0.12 * math.exp(-age / 0.045) * math.cos(age / 0.09 * math.pi)
         cx, cy = w * self.x, (self.y if y is None else y) * h
         canvas.save()
         canvas.translate(cx, cy)
@@ -190,13 +194,17 @@ class Caption:
         st = skia.Paint(AntiAlias=True, Color=rgba(self.outline), Style=skia.Paint.kStroke_Style, StrokeWidth=self.stroke * k * sz / (self.size * k),
                         StrokeJoin=skia.Paint.kRound_Join)
         fi = skia.Paint(AntiAlias=True, Color=rgba(self.fill))
-        x0, base = -tw / 2, sz * 0.36
-        canvas.drawString(text, x0, base + self.shadow * k, font, st)
-        canvas.drawString(text, x0, base, font, st)
-        canvas.drawString(text, x0, base, font, fi)
+        leading = sz * 1.12
+        rise = (len(lines) - 1) * leading
+        for index, (line, width) in enumerate(zip(lines, widths)):
+            x0 = -width / 2
+            base = sz * 0.36 - rise + index * leading
+            canvas.drawString(line, x0, base + self.shadow * k, font, st)
+            canvas.drawString(line, x0, base, font, st)
+            canvas.drawString(line, x0, base, font, fi)
         canvas.restore()
         # Include the pop, ink and shadow when checking caption overlap.
         half_width = pop * (tw + st.getStrokeWidth()) / 2
-        top = pop * (sz * 0.5 + st.getStrokeWidth() / 2)
+        top = pop * (rise + sz * 0.5 + st.getStrokeWidth() / 2)
         bottom = pop * (sz * 0.55 + st.getStrokeWidth() / 2 + self.shadow * k)
         return (cx - half_width, cy - top, cx + half_width, cy + bottom)
