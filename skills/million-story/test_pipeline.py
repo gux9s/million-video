@@ -49,8 +49,8 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("A story.", ass.read_text())
         self.assertIn("0:00:00.60", ass.read_text())
 
-    def test_reject_3d(self):
-        self.data["shots"][0]["engine"] = "three"
+    def test_reject_blender(self):
+        self.data["shots"][0]["engine"] = "blender"
         p.write_json(self.manifest, self.data)
         with self.assertRaises(ValueError):
             p.validate(self.manifest)
