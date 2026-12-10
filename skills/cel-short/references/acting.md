@@ -9,7 +9,7 @@ Break the script into clauses. For each one fill in a row; if you cannot, rewrit
 | "Your wife knows everything." | Amos + Pell | shock / uh-oh | jaw and beard drop, cap jumps, hands fly up; Pell steps back | two-shot | punch-in + shake |
 
 Rules of thumb for the format:
-- **A new picture about every 2.3 s.** `render` prints your average; 75 s ≈ 32 shots.
+- **Build a variable rhythm.** Aim for 1–2 seconds per shot through exposition. Use a short insert for a surprising object and a 2–3 second hold for a readable action or payoff. Run `uv run build.py pace` to find long holds and suggested caption beats for a cut.
 - **Cycle the framings**: close-up → wide → prop insert → reaction. Never two shots in a row with the same framing.
 - **A second character reacting** in at least one shot out of four. The detail people catch on the second watch lives there.
 - **Pull wide enough to see the hands** when the hands are doing the acting.

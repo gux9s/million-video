@@ -2,6 +2,14 @@
 
 Plan a 75-second episode. In the first two seconds show the object or action the ending will explain. By second 12 establish who can lose what. Through the middle, alternate the character’s decisions with visible consequences. Around second 50 reveal the detail that changes our reading of the opening. Use the final beat to show its consequence. Scale the middle to the actual voice take and finish between 61 and 90 seconds.
 
+## Timing the story for TikTok
+
+Make the first image understandable with the sound off. A hand offering the landmark for sale is an action the viewer can read before the narration has explained it. The next cut should show the object or contradiction in that claim.
+
+At each turn, give the viewer one new piece of evidence. A newspaper becomes an opportunity, a forged letter becomes authority, an empty wallet becomes a bribe. Put the cut on the word that changes the situation. Use a short reaction after the new information and allow the payoff to breathe.
+
+Before the final reversal, briefly reduce the background sound. Let the final picture answer the opening image. Read the script at the actual voice speed and use the animatic to check whether the viewer can follow the money, the deception and the consequence.
+
 ## Shape
 
 ```

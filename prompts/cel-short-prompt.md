@@ -50,8 +50,8 @@ Hands: one lit, one shaded; padded joints, knuckle bumps, crease marks, short na
 5. SHOTS
 For each clause: subject, expression, body action, camera move. If nobody could act the line out, rewrite it.
 Cycle close-up, wide, prop insert, reaction; change framing every shot; a second character reacts in one shot of
-four; go wide enough to see the hands when they act. A new picture about every 2.3 s, a new action about every
-second, movement in 95% of frames. The camera always drifts, pushes, or punches in on a reveal. Locations are
+four; go wide enough to see the hands when they act. Aim for 1–2 seconds per exposition shot, short inserts on revealing objects and 2–3 seconds for a payoff. Cut on the spoken cause or consequence. Introduce a new action about every
+second and keep movement in 95% of frames. The camera always drifts, pushes, or punches in on a reveal. Locations are
 joined by 6-frame whips. Captions stay off faces and hands.
 A pose arrives in ONE frame, overshoots, settles. Calm breathes and blinks. Smug lifts the chin and chuckles.
 Shock throws the head back and the hands off what they held. Anger drives the head forward, fist up. Grief is

@@ -42,7 +42,7 @@ python3 scripts/eleven.py sfx out/events.json sfx/          # generates one soun
 ```bash
 python3 scripts/eleven.py music "wry old-time cartoon score: dusty upright piano, plucked bass, brushed snare, muted trumpet, 96 bpm, dry" music.mp3 --seconds <length + 4>
 ```
-Describe mood, instruments and tempo for this story (banjo and washboard for a farm, harmonium and low strings for a courtroom); never name artists or songs. Not on the free plan. The user's own track works the same way. Only claim-free music on a Short longer than a minute.
+Describe mood, instruments and tempo for this story (banjo and washboard for a farm, harmonium and low strings for a courtroom); never name artists or songs. Not on the free plan. The user's own track works the same way. For a monetized TikTok, keep a record of the commercial rights to your music.
 
 ## The mix
 ```bash

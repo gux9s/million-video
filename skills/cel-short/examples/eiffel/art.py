@@ -1447,9 +1447,9 @@ def tag(pen, st):
     pen.ink(card, closed=True, smooth=False, breaks=2)
     pen.fill(ellipse(0, 232, 16), "#aebbee", jitter=0.3)
     pen.ink(ellipse(0, 232, 16), 3, closed=True, breaks=1)
-    pen.text("À VENDRE", 0, 356, 52, BRICK)
+    pen.text("VENDU" if st.get("sold") else "À VENDRE", 0, 356, 52, BRICK)
     pen.ink([(-128, 412), (0, 406), (128, 412)], 5, BRICK, taper=(0.4, 0.4))
-    pen.text("FOR SALE", 0, 480, 40, INK)
+    pen.text("SOLD" if st.get("sold") else "FOR SALE", 0, 480, 40, INK)
 
 
 SEPIA = dict(iron="#dcb68d", strut="#5a3a2a", deck="#b99a6a")

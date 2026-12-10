@@ -59,13 +59,15 @@ Look at every still. Show `out/sheet.jpg` with the shot list and wait.
 
 ### 5. Render and check (QA is mandatory)
 ```bash
+uv run build.py pace                        # review long holds and possible cut points
+uv run build.py animatic                    # timed low-resolution story preview
 uv run build.py render --half               # fast draft: check motion first
 uv run build.py contact --every 0.5         # a frame every half second across the film
 uv run build.py strip <shot> --from 0.3 --to 1.1    # frame by frame through a snap, a hand-over, a whip
 uv run build.py render                      # final picture: out/video.mp4 (about 3 s of render per second of film on Apple Silicon)
 uv run build.py render --only shock,read    # after a fix: re-render just those shots
 ```
-`render` prints the numbers the format lives on: average shot length (target ≈2.3 s), movement (95 %+ of frames), sounds per 10 s (≈8), and warnings (a set layer that does not cover the frame, a caption sitting on a face or a hand, a shot that sits still). Fix everything it prints, then open the contact sheet and the strips of every key action. Run long renders in the background.
+`render` prints the numbers the format lives on: mean and median shot length, opening hold, long plans with suggested cut times, movement (95 %+ of frames), sounds per 10 s (≈8), and warnings (a set layer that does not cover the frame, a caption sitting on a face or a hand, a shot that sits still). Fix everything it prints, then open the contact sheet and the strips of every key action. Run long renders in the background.
 
 ### 6. Sound, last ✋
 Read `references/sound.md`.

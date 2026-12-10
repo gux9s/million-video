@@ -148,5 +148,5 @@ Keep one size of world per shot: a room has to be the right size for the puppets
 `fr.clip(path, start=0.0, speed=1.0)` plays a video file as the shot's picture and returns False when the file is missing (`hybrid.md`). `uv run build.py plate <shot> [--at s]` writes that shot's frame without captions or finish to `out/plates/`.
 
 ## More in `examples/eiffel`
-A 62-second TikTok story (31 shots, `art.py` for the drawings, `build.py` for the shots, cut on `words.json`). It carries helpers worth copying: `reach()` (put a wrist where you want it: two-bone IK), `tip_hat()`, `walk()` (legs as parts under a body that faces us), heads with a `turn` value (features slide across the skull for a three-quarter view) and `shade()` (shadow patches painted on the form).
+A 62-second TikTok story (fast-cut edit, `art.py` for the drawings, `build.py` for the shots, cut on `words.json`). It carries helpers worth copying: `reach()` (put a wrist where you want it: two-bone IK), `tip_hat()`, `walk()` (legs as parts under a body that faces us), heads with a `turn` value (features slide across the skull for a three-quarter view) and `shade()` (shadow patches painted on the form).
 

@@ -1,6 +1,7 @@
 """The film: shots on one timeline, whips between them, finish, captions, per-shot encoding, stills and QA."""
 import json
 import os
+from statistics import median
 import subprocess
 import sys
 import time
@@ -13,6 +14,12 @@ from .rig import SAMPLING
 from .stage import Frame
 
 WHIPS = ("whip", "whip-l", "whip-r", "whip-u", "whip-d", "zoom")
+
+
+def raw_pixel_format():
+    """FFmpeg format for the native byte order returned by skia.Surface snapshots."""
+    color_type = skia.Surface(1, 1).imageInfo().colorType()
+    return {skia.kRGBA_8888_ColorType: "rgba", skia.kBGRA_8888_ColorType: "bgra"}[color_type]
 
 
 class Shot:
@@ -167,7 +174,7 @@ class Film:
         w, h = w - w % 2, h - h % 2
         os.makedirs(os.path.join(self.out, "shots"), exist_ok=True)
         path = self._shot_path(i)
-        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "%dx%d" % (w, h),
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", raw_pixel_format(), "-s", "%dx%d" % (w, h),
                                "-r", str(self.fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
                                "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
         n, moving, prev, sh = self.nframes(i), 0, None, self.shots[i]
@@ -239,6 +246,41 @@ class Film:
             for k, (a, b, text) in enumerate(self.caps):
                 fh.write("%d\n%s --> %s\n%s\n\n" % (k + 1, _srt(a), _srt(b), text))
 
+    def pace(self):
+        """Review the edit from the shot and caption timings, before drawing any frames."""
+        durations = [self.nframes(i) / self.fps for i in range(len(self.shots))]
+        if not durations:
+            print("Pace: no shots registered")
+            return
+
+        total = sum(durations)
+        short = sum(d < 1 for d in durations)
+        long = sum(d > 3 for d in durations)
+        print(f"Pace: {len(durations)} shots in {total:.2f} s, "
+              f"mean {total / len(durations):.2f} s, median {median(durations):.2f} s")
+        print(f"Shot lengths: {short} under 1 s, {len(durations) - short - long} from 1 to 3 s, "
+              f"{long} over 3 s")
+        print(f"Opening hold: {self.shots[0].name} ({durations[0]:.2f} s)")
+
+        start = 0.0
+        for i, (shot, duration) in enumerate(zip(self.shots, durations)):
+            end = start + duration
+            # The opening can use a detail sooner. Leave room to read both sides of any cut.
+            if duration > 3 or (i == 0 and duration > 1.5):
+                pivot = start + (min(1.0, duration / 2) if i == 0 else duration / 2)
+                # Compare and report on the same frame grid the renderer uses.
+                beats = [(np.ceil(t * self.fps) / self.fps, text) for t, _, text in self.caps
+                         if start + 0.6 <= t <= end - 0.6]
+                if beats:
+                    moment, text = min(beats, key=lambda beat: abs(beat[0] - pivot))
+                    cue = f'on "{text}"'
+                else:
+                    moment = round(pivot * self.fps) / self.fps
+                    cue = "on a change of action"
+                print(f"Review {start:.2f}–{end:.2f} s ({shot.name}): try a detail or reaction "
+                      f"at {moment:.2f} s {cue}, or hold for the action.")
+            start = end
+
     def qa(self):
         """Print the numbers the format lives on: picture change rate, motion, sounds, warnings."""
         infos = []
@@ -249,7 +291,7 @@ class Film:
         frames = sum(x["frames"] for x in infos) or 1
         moving = sum(x["moving"] for x in infos) + len(infos)
         n_ev = len(self.events())
-        print("QA: %d shots, %.1f s, average shot %.2f s (target about 2.3 s)" % (len(self.shots), self.duration, self.duration / max(1, len(self.shots))))
+        self.pace()
         print("QA: movement in %.0f%% of frames (target 95%%+)" % (100.0 * min(frames, moving) / frames))
         print("QA: %d sound events = %.1f per 10 s (target about 8)" % (n_ev, n_ev / max(0.1, self.duration) * 10))
         bad = 0
@@ -389,6 +431,9 @@ class Film:
 
         if cmd == "_shot":
             self.render_shot(int(a[0]), opt("--scale", 1.0, float))
+        elif cmd == "animatic":
+            from .animatic import render_animatic
+            render_animatic(self, first=opt("--first", None, float), voice=opt("--voice"))
         elif cmd == "cast":
             self.cast_sheet()
         elif cmd == "stills":
@@ -408,6 +453,8 @@ class Film:
         elif cmd == "render":
             only = opt("--only")
             self.render(only.split(",") if only else None, 0.5 if "--half" in a else 1.0, opt("--workers", None, int))
+        elif cmd == "pace":
+            self.pace()
         elif cmd == "qa":
             self.qa()
         elif cmd == "meta":
@@ -415,8 +462,8 @@ class Film:
             print("wrote events.json and captions.srt in", self.out)
         else:
             raise SystemExit("usage: build.py cast | stills | contact [--every s] | strip <shot> [--from s --to s --step s] | frame <t> | "
-                             "plate <shot> [--at s] | "
-                             "render [--half] [--only a,b] [--workers n] | qa | meta")
+                             "plate <shot> [--at s] | animatic [--first seconds] [--voice file] | "
+                             "render [--half] [--only a,b] [--workers n] | pace | qa | meta")
 
 
 def _covered(rect, boxes):

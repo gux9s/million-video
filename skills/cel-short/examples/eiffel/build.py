@@ -40,11 +40,12 @@ def cut(line, n=0):
     return max(0.0, round((said(line, n) - 0.07) * FPS) / FPS)
 
 
-CUTS = [("sale", 0.0), ("scrap", cut(1)), ("paris", cut(2)), ("victor", cut(2, 2)), ("notown", cut(3)), ("paper", cut(4)), ("cracks", cut(5)),
-        ("paint", cut(5, 7)), ("forger", cut(6)), ("letter", cut(7)), ("title", cut(7, 2)), ("deputy", cut(8)), ("hotel", cut(9)),
-        ("gentlemen", cut(10)), ("leans", cut(11)), ("nervous", cut(12)), ("sighs", cut(13)), ("bribe", cut(14)), ("sure", cut(15)),
-        ("pays", cut(16)), ("austria", cut(17)), ("waits", cut(18)), ("ashamed", cut(19, 3)), ("fish", cut(20)), ("back", cut(21)),
-        ("again", cut(22)), ("police", cut(23)), ("gone", cut(24)), ("america", cut(24, 4)), ("rivet", cut(25)), ("anyway", cut(26))]
+CUTS = [("sale", 0.0), ("tag", cut(0, 4)), ("scrap", cut(1)), ("paris", cut(2)), ("victor", cut(2, 2)), ("notown", cut(3)), ("paper", cut(4)), ("cracks", cut(5)),
+        ("paint", cut(5, 7)), ("forger", cut(6)), ("letter", cut(7)), ("title", cut(7, 2)), ("deputy", cut(8)), ("invitations", cut(9)), ("hotel", cut(9, 5)),
+        ("gentlemen", cut(10)), ("hush", cut(10, 6)), ("leans", cut(11)), ("nervous", cut(12)), ("sighs", cut(13)), ("wallet", cut(13, 3)), ("bribe", cut(14)), ("sure", cut(15)),
+        ("credentials", cut(15, 5)), ("pays", cut(16)), ("luggage", cut(17)), ("austria", cut(17, 4)), ("waits", cut(18)), ("ashamed", cut(19, 3)), ("fish", cut(20)), ("back", cut(21)),
+        ("again", cut(22)), ("police", cut(23)), ("gone", cut(24)), ("america", cut(24, 4)), ("rivet", cut(25)), ("anyway", cut(26)),
+        ("sold", round((WORDS[-1]["e"] + 0.53) * FPS) / FPS)]
 END = round((WORDS[-1]["e"] + 1.7) * FPS) / FPS
 START = dict(CUTS)
 DUR = {n: round((CUTS[i + 1][1] if i + 1 < len(CUTS) else END) - t, 4) for i, (n, t) in enumerate(CUTS)}
@@ -134,15 +135,6 @@ def take(name):
     return os.path.join(HERE, "hybrid", name + ".mp4")
 
 
-def iris_out(fr, x=500, y=800):
-    """Iris out, the way these films ended."""
-    out = ease(fr.t, fr.dur - 0.5, fr.dur - 0.05)
-    if out > 0:
-        with fr.screen("iris") as pen:
-            with pen.cutout(ellipse(x, y, 1400 * (1 - out) + 1, n=40)):
-                pen.fill(rect(-10, -10, 1100, 1940), "#170b08", smooth=False, jitter=0)
-
-
 def open_arms(p, k, wide=900, high=-1150):
     for side, sx in (("l", -1), ("r", 1)):
         S = p.parts["upper_" + side].at
@@ -163,6 +155,7 @@ def sale(fr, w=w):
     fr.camera3(540 + ease(t, 0, fr.dur, -70, 40), 960 - ease(t, 0, fr.dur, 70, 0, "out"), z=ease(t, 0, fr.dur, -430, 40, "out"),
                tilt=ease(t, 0, fr.dur, 2.5, 0, "out"), pan=ease(t, 0, fr.dur, -1.5, 1.0))
     paris_layers(fr, "sky", "far", "tower")
+    TAG.set("main", st={"sold": False})
     fr.puppet(TAG, 624, 356, depth=4.5, rot=-14 + 8 * math.sin(t2 * 2.6), scale=0.95)
     paris_layers(fr, "roofs", "rail")
     fr.plane(PARIS.layers["paving"], *PAVING)
@@ -173,6 +166,19 @@ def sale(fr, w=w):
     fr.floor_shadow(LUSTIG, 300, 1380, foot=1114, floor=PAVING, scale=0.36, sun=(0.9, -0.42), length=0.55)
     fr.puppet(LUSTIG, 300, 1380, scale=0.36)
     paris_layers(fr, "lamp")
+
+
+def price_tag(fr, sold=False):
+    """Match the two sides of the story on the same swinging price tag."""
+    fr.camera(540, 960, zoom=1 + 0.035 * fr.u)
+    fr.layers(GIRDER)
+    TAG.set("main", st={"sold": sold})
+    fr.puppet(TAG, 510, 245, scale=1.65, rot=-7 + 7 * math.sin(fr.t * 3.2))
+
+
+@shot("tag")
+def tag_detail(fr):
+    price_tag(fr)
 
 
 # 2 ---------------------------------------------------------------- For scrap.
@@ -412,7 +418,15 @@ def deputy(fr, w=w):
 
 
 # 13 --------------------------------------------------------------- He invites the city's scrap dealers to an expensive hotel.
-w = rel("hotel")
+@shot("invitations", "cut", [(0.12, "paper envelopes sliding across a desk")])
+def invitations(fr):
+    fr.camera(540, 960, zoom=1 + 0.04 * fr.u)
+    fr.layers(TOP, "wood")
+    LETTER.set("main", st={"seal": 1})
+    for i, angle in enumerate((-16, -3, 10)):
+        slide = ease(fr.t, i * 0.15, i * 0.15 + 0.36, 0, 1, "out")
+        fr.puppet(LETTER, 260 + 150 * i - 480 * (1 - slide),
+                  840 + 95 * i, scale=1.05, rot=angle - 18 * (1 - slide))
 
 
 def salon_wide(fr, t, t2, k, kinds, look="pitch"):
@@ -431,20 +445,19 @@ def salon_wide(fr, t, t2, k, kinds, look="pitch"):
         fr.puppet(DEALERS[kind], x, 2170 + 6 * breathe(t, 2.2 + 0.4 * i, i * 0.37), depth=0.62, scale=1.2, rot=1.6 * math.sin(t * 1.3 + i * 2))
 
 
-@shot("hotel", "whip", [(0.0, "hotel salon, a few men murmuring, glasses clinking, 1920s"), (w(9, 1), "champagne cork pop")])
-def hotel(fr, w=w):
+@shot("hotel", "whip", [(0.0, "hotel salon, a few men murmuring, glasses clinking, 1920s"), (0.13, "champagne cork pop")])
+def hotel(fr):
     t, t2 = fr.t, fr.t2
     fr.camera3(540 + ease(t, 0, fr.dur, -160, 40), 960 + ease(t, 0, fr.dur, -40, 10), z=ease(t, 0, fr.dur, -640, 130, "out"),
                pan=ease(t, 0, fr.dur, -7.0, 1.0, "out"), tilt=ease(t, 0, fr.dur, 2.0, 0.0, "out"))
-    salon_wide(fr, t, t2, snap(t2, w(9, 1), 0, 1, over=0.2, settle=0.3, antic=0.08), (0, 1, 2))
+    salon_wide(fr, t, t2, snap(t2, 0.13, 0, 1, over=0.2, settle=0.3, antic=0.08), (0, 1, 2))
 
 
 # 14 --------------------------------------------------------------- Gentlemen. The tower is coming down. Tell no one.
 w = rel("gentlemen")
 
 
-@shot("gentlemen", "cut", [(w(10, 4), "low timpani thud, single"),
-                           (w(10, 6), "shh, a whispered hush")], cap_y=0.72)
+@shot("gentlemen", "cut", [(w(10, 4), "low timpani thud, single")], cap_y=0.72)
 def gentlemen(fr, w=w):
     t, t2 = fr.t, fr.t2
     b2, b3, b4 = w(10, 1), w(10, 4), w(10, 6)
@@ -473,6 +486,18 @@ def gentlemen(fr, w=w):
     fr.layers(SALON, "table")
     fr.puppet(LUSTIG, 500, 1640, scale=0.8, only=ARMS)
     fr.shafts(BARS, alpha=0.18)
+
+
+@shot("hush", "cut", [(0.07, "shh, a whispered hush")], cap_y=0.73)
+def hush(fr):
+    fr.camera3(540, 960, z=40 * fr.u)
+    salon_room(fr, dx=150, blur=4)
+    rest(LUSTIG, fr.t, light=WIN)
+    LUSTIG.set("hat", hide=True)
+    LUSTIG.set("head", rot=3, st=face(LUSTIG_E, "hush", t=fr.t, seed=6))
+    rise = ease(fr.t2, 0, 0.16, 0, 1, "out")
+    reach(LUSTIG, "r", -57, lerp(-720, -985, rise), fingers=180, pose="point", z=9)
+    fr.puppet(LUSTIG, 510, 2350, scale=1.25)
 
 
 # 15 --------------------------------------------------------------- One dealer leans closer. André Poisson.
@@ -528,7 +553,7 @@ def nervous(fr, w=w):
 w = rel("sighs")
 
 
-@shot("sighs", "whip-r", [(w(13, 2) - 0.1, "long weary sigh, man"), (w(13, 5), "leather wallet flaps open, empty")], cap_y=0.72)
+@shot("sighs", "whip-r", [(w(13, 2) - 0.1, "long weary sigh, man")], cap_y=0.72)
 def sighs(fr, w=w):
     t, t2 = fr.t, fr.t2
     s = snap(t2, w(13, 2) - 0.1, 0, 1, over=0.1, settle=0.5)
@@ -556,6 +581,21 @@ def sighs(fr, w=w):
     if 0 < ts < 0.8:
         with fr.on(1.0, "sigh%d" % int(fr.t2 * 12)) as pen:
             puff(pen, 560 + 160 * ts, 660 + 120 * ts, 26 + 50 * ts, 0.7 * (1 - ts / 0.8))
+
+
+@shot("wallet", "cut", [(rel("wallet")(13, 5), "leather wallet flaps open, empty")])
+def empty_wallet(fr):
+    fr.camera(540, 960, zoom=1 + 0.045 * fr.u)
+    fr.layers(TOP, "cloth")
+    opened = rel("wallet")(13, 5)
+    spread = snap(fr.t2, opened, 0, 1, over=0.13, settle=0.24)
+    WALLET.set("main", sx=lerp(0.12, 1, spread))
+    fr.puppet(WALLET, 505, 975, scale=1.8, rot=-7 + 4 * spread)
+    flight = fr.t - opened - 0.12
+    if flight > 0:
+        MOTH.set("main", st={"flap": int(fr.t2 * 12) % 2})
+        fr.puppet(MOTH, 530 + 78 * math.sin(flight * 7), 974 - 520 * flight,
+                  rot=18 * math.sin(flight * 7), scale=1.65)
 
 
 # 18 --------------------------------------------------------------- He is asking for a bribe.
@@ -590,6 +630,18 @@ def sure(fr, w=w):
     fr.puppet(POISSON, 540, 2282, scale=1.7)
 
 
+@shot("credentials")
+def credentials(fr):
+    """The buyer weighs a counterfeit seal against a real banknote."""
+    fr.camera(540, 960, zoom=1 + 0.05 * fr.u)
+    fr.layers(TOP, "wood")
+    LETTER.set("main", st={"seal": 1})
+    fr.puppet(LETTER, 510, 760, scale=1.18, rot=-8)
+    slide = ease(fr.t, 0.25, 0.84, 0, 1, "out")
+    fr.puppet(NOTE, lerp(1200, 580, slide), lerp(1280, 1050, slide),
+              scale=1.4, rot=lerp(28, 12, slide))
+
+
 # 20 --------------------------------------------------------------- He pays. About seventy thousand francs.
 w = rel("pays")
 _HITS = [w(16, 1), w(16, 3), w(16, 4), w(16, 5)]
@@ -620,6 +672,14 @@ def pays(fr, hits=_HITS):
 
 
 # 21 --------------------------------------------------------------- Lustig takes the money and leaves for Austria.
+@shot("luggage", "cut", [(0.1, "leather suitcase set down, brass clasp rattling")])
+def luggage(fr):
+    fr.camera(540, 960, zoom=1 + 0.05 * fr.u)
+    fr.layers(TOP, "wood")
+    land = snap(fr.t, 0.1, 0, 1, over=0.12, settle=0.25)
+    fr.puppet(SUITCASE, 495, lerp(650, 950, land), scale=1.55, rot=lerp(-8, 2, land))
+
+
 w = rel("austria")
 
 
@@ -871,7 +931,6 @@ w = rel("anyway")
 def anyway(fr, w=w):
     t, t2 = fr.t, fr.t2
     if fr.clip(take("anyway"), start=0.3, speed=1.3):                            # hybrid: he turns to us
-        iris_out(fr)
         return
     k = snap(t2, w(26, 3), 0, 1, over=0.2, settle=0.3, antic=0.08)
     fr.camera(540, 960, zoom=ease(t, 0, fr.dur, 1.0, 1.12))
@@ -888,7 +947,11 @@ def anyway(fr, w=w):
     fr.puppet(LUSTIG, 500, 2640, scale=1.28)
     fr.puppet(FAN, 500 + 1.28 * 330 - 150, 2640 + 1.28 * (-900) - 200, rot=6 + fan, scale=1.25)
     fr.puppet(LUSTIG, 500, 2640, scale=1.28, only=("hand_r", "cuff_r"))
-    iris_out(fr)
+
+
+@shot("sold")
+def sold(fr):
+    price_tag(fr, sold=True)
 
 
 # ------------------------------------------------------------------ the model sheet

@@ -79,30 +79,64 @@ class Finish:
                     canvas.drawCircle(d.u(0, w), d.u(0, h), d.u(0.8, 2.2) * w / 1080.0, q)
 
 
-def chunk_words(words, max_words=4, max_chars=18, pause=0.55, hold=0.8):
-    """Word timings -> caption chunks [(t0, t1, text)]: 1-3 words, broken at punctuation and pauses."""
+def chunk_words(words, max_words=4, max_chars=18, pause=0.55, hold=0.8, min_read=0.48):
+    """Group timed words into readable cues. Prefer natural breaks and a minimum
+    reading time. Every new cue still starts on its own first spoken word."""
     norm = []
-    for w in words:
-        text = (w.get("w") or w.get("word") or w.get("text") or "").strip()
+    for word in words:
+        text = (word.get("w") or word.get("word") or word.get("text") or "").strip()
         if text:
-            norm.append({"w": text, "t0": float(w.get("t0", w.get("s", w.get("start", 0.0)))), "t1": float(w.get("t1", w.get("e", w.get("end", 0.0))))})
-    chunks, cur = [], []
-    for i, w in enumerate(norm):
-        cur.append(w)
-        text = " ".join(x["w"] for x in cur)
-        nxt = norm[i + 1] if i + 1 < len(norm) else None
-        closes = nxt is not None and nxt["w"].rstrip('"”\'')[-1:] in ".!?…" and len(text) + 1 + len(nxt["w"]) <= max_chars + 6
-        ends = w["w"].rstrip('"”\'')[-1:] in ".!?…,;:"
-        full = len(cur) >= max_words or (nxt is not None and len(text) + 1 + len(nxt["w"]) > max_chars)
-        if nxt is None or ends or nxt["t0"] - w["t1"] > pause or len(cur) > max_words or (full and not closes):     # never orphan the last word of a sentence
-            chunks.append([cur[0]["t0"], cur[-1]["t1"], text])
-            cur = []
-    for i, c in enumerate(chunks):
-        end = c[1] + hold
-        if i + 1 < len(chunks):
-            end = min(end, chunks[i + 1][0])
-        c[1] = max(end, c[0] + 0.25)
-    return [tuple(c) for c in chunks]
+            start = float(word.get("t0", word.get("s", word.get("start", 0.0))))
+            end = float(word.get("t1", word.get("e", word.get("end", 0.0))))
+            norm.append((start, end, text))
+
+    # Choose line breaks together. A greedy full line often leaves the last
+    # syllable or a surname flashing alone before the next sentence.
+    count = len(norm)
+    cost = [0.0] * (count + 1)
+    next_break = [count] * count
+    for start in range(count - 1, -1, -1):
+        best = math.inf
+        chars = 0
+        for end in range(start, min(start + max(1, max_words), count)):
+            _, spoken_end, text = norm[end]
+            chars += len(text) + (end > start)
+            last = text.rstrip("”»’\"')]")
+            sentence_end = last.endswith((".", "!", "?", "…"))
+            clause_end = last.endswith((",", ":", ";", "—"))
+            # The renderer can fit a slightly longer line for a sentence
+            # ending. Keep the final word with its phrase when possible.
+            char_limit = max_chars + (6 if sentence_end else 0)
+            if chars > char_limit and end > start:
+                break
+            after = norm[end + 1][0] if end + 1 < count else math.inf
+            duration = min(spoken_end + hold, after) - norm[start][0]
+            # One cost per cue favours phrases. Short flashes and isolated
+            # words cost more; a comma is a good place for the eye to reset.
+            penalty = 1.0 + 8.0 * max(0.0, min_read - duration)
+            if end == start:
+                penalty += 0.35
+            if clause_end:
+                penalty -= 0.45
+            score = penalty + cost[end + 1]
+            if score <= best:
+                best = score
+                next_break[start] = end + 1
+            if sentence_end or after - spoken_end > pause:
+                break
+        cost[start] = best
+
+    cues = []
+    start = 0
+    while start < count:
+        stop = next_break[start]
+        onset = norm[start][0]
+        end = max(norm[stop - 1][1] + hold, onset + 0.25)
+        if stop < count:
+            end = min(end, norm[stop][0])
+        cues.append((onset, end, " ".join(w[2] for w in norm[start:stop])))
+        start = stop
+    return cues
 
 
 def plan_words(text, t0=0.0, wps=3.0):
