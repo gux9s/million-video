@@ -13,11 +13,11 @@ FONT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "ass
 
 
 # Clean SDR grade in sRGB code values; applied to artwork before captions.
-# 1.10 contrast, 1.08 saturation, modest midtone lift. Alpha unchanged.
+# 1.05 contrast, 1.03 saturation, modest midtone lift. Alpha unchanged.
 CLEAN_COLOR_MATRIX = (
-    1.1692912, -0.0629376, -0.0063536, 0, -0.031,
-    -0.0187088, 1.1250624, -0.0063536, 0, -0.031,
-    -0.0187088, -0.0629376, 1.1816464, 0, -0.031,
+    1.0748031, -0.0225288, -0.0022743, 0, -0.015,
+    -0.0066969, 1.0589712, -0.0022743, 0, -0.015,
+    -0.0066969, -0.0225288, 1.0792257, 0, -0.015,
     0, 0, 0, 1, 0,
 )
 
@@ -26,7 +26,7 @@ class Finish:
     """Cel shot on film: fine grain, a little gate weave and flicker, soft halation around the lights,
     uneven paint, a light vignette, the odd speck of dust. Keep it quiet: it should be felt, not noticed."""
 
-    def __init__(self, grain=0.045, weave=0.25, flicker=0.004, bleed=0.025, paper=0.025, vignette=0.08, dust=0.02, seed="finish", clean_color=True):
+    def __init__(self, grain=0.035, weave=0.0, flicker=0.004, bleed=0.0, paper=0.025, vignette=0.08, dust=0.02, seed="finish", clean_color=True):
         self.grain, self.weave, self.flicker, self.bleed = grain, weave, flicker, bleed
         self.paper, self.vignette, self.dust, self.seed = paper, vignette, dust, seed
         self._size = None
