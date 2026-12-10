@@ -11,7 +11,7 @@ import tempfile
 
 FPS = 30
 BEATS = {"hook", "setup", "escalation", "reveal", "payoff"}
-ENGINES = {"skia", "multiplane"}
+ENGINES = {"skia", "multiplane", "three"}
 ROOT = Path(__file__).resolve().parents[2]
 
 def run(*args):
@@ -85,7 +85,7 @@ def validate(path, require_media=False):
     if shots[0]["end"] > 90:
         warnings.append("Opening shot >3s; check the hook at phone size")
     if len({s["engine"] for s in shots}) == 1:
-        warnings.append("Single shot mode: valid when appropriate; both modes use Skia")
+        warnings.append("Single shot mode: valid when appropriate")
     for w in warnings:
         print("WARN:", w)
     print(f"OK: {len(shots)} shots, {end/FPS:.2f}s")
