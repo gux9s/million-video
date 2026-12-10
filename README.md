@@ -1,27 +1,14 @@
-# MILLION VIDEO — Storyworld
+# MILLION VIDEO — оригинальный cel-стиль
 
-Оригинальная рисованная анимация 2D/2.5D для массовой аудитории: удивительные реальные истории, исторические события, легенды и явно обозначенные what-if.
+Возвращён визуальный стиль оригинального Kylo Cel TikTok без редизайна: тонкая тушь, выразительные карикатуры, фактурные поверхности, тёплый свет и кобальтовые тени, оригинальные жёлтые субтитры.
 
-- [Мастер-скилл](skills/million-story/SKILL.md) · [Стиль](skills/million-story/STYLE.md) · [Редактор историй](skills/million-story/STORY.md)
-- Skia для рисованной актёрской игры, Three.js для многослойной анимации и параллакса. **Без Blender, GLB и внешних 3D-моделей.**
-- [Опциональный Three.js renderer](skills/million-story/three/README.md): рисованные SVG/PNG на плоских слоях, программная камера и движение.
-- Исходный cel-short сохранён. Лицензия MIT и исходное авторство сохранены.
+![Оригинальный визуальный эталон](docs/sheet.jpg)
 
-## Новый режим
-
-```text
-/kylo-cel-shorts:million-story Сделай историю на 70 секунд о том, как человек продал Эйфелеву башню. Стиль MILLION, английская озвучка.
-```
-
-```bash
-python3 skills/million-story/pipeline.py init shorts/my-story
-# Подготовить story.json, FACTS.md, сценарий, озвучку и планы.
-python3 skills/million-story/story_check.py shorts/my-story/story.json
-python3 skills/million-story/pipeline.py check shorts/my-story/manifest.json --media
-python3 skills/million-story/pipeline.py assemble shorts/my-story/manifest.json --audio shorts/my-story/mix.wav --out shorts/my-story/final.mp4
-```
-
-Python 3.10+, FFmpeg/ffprobe с libx264 и libass. Three.js необязателен: установка в его каталоге через npm install и npx playwright install chromium. Движок собирает сцены, но не рисует автоматически без агента. Проверка структуры истории не заменяет проверку фактов и качества. Финал 1080×1920, 30 fps, 61–90 секунд.
+- [Мастер-скилл](skills/million-story/SKILL.md) · [Восстановленные правила стиля](skills/million-story/STYLE.md) · [Редактор историй](skills/million-story/STORY.md).
+- Основной рендерер — исходный Skia cel-short. Three.js остаётся дополнительным композитором оригинальной рисованной графики, только если результат соответствует эталону. Blender не нужен.
+- Улучшения сценариев сохранены: отбор историй, хук, причинно-следственные связи, раскрытие и финал. Проверка структуры: `python3 skills/million-story/story_check.py shorts/my-story/story.json`.
+- Для запуска улучшенного редакционного режима: `/kylo-cel-shorts:million-story Сделай историю на 70 секунд в оригинальном cel-стиле.`
+- Для рендера следуй исходным командам ниже. Не заменяй исходный движок тестовыми SVG и не меняй типографику.
 
 ---
 
