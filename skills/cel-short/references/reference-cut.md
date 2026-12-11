@@ -7,6 +7,10 @@ Use the supplied video as the timing reference. For the earlier Kylo style, use 
 3. For each shot, write the speech cue and exact cut time, framing, entering facial pose, trigger, changed facial features, physical action and consequence. Follow an eyeline into a revealing insert and cut back to the reaction. Alternate close-ups, wides, object inserts and reactions. Changing the zoom on essentially the same composition reads as a hold.
 4. Render a ten-second motion test before the full episode. Include a close-up and a second person's visible reaction. Compare with the reference at phone size, first muted and then with narration. Inspect a frame strip across a snap. Repeat if the face is hard to read or the sequence feels like slow pans across stills. Technical motion percentage and a contact sheet are supplementary checks.
 
+## Keep action changing inside the plan
+
+The [ticket reference study](ticket-study.md) follows all 1,898 source frames. Some of its most effective beats share a composition: the eyes open, the evidence lights up, then a hand moves the rejected object. Use this sequence for a new historical incident with original characters. On a longer evidence plan, stage successive changes people can point to on a phone. Keep a quiet hold where the viewer needs to read a clue or see a decision land.
+
 ## Timing to put in the shot list
 
 - First cut around 0.6–1.2 seconds. Aim for 1–2 seconds per exposition shot. Use shorter inserts when readable. Reserve 2–3 seconds for an action or payoff with a change inside it.

@@ -5,7 +5,7 @@ Decoded from reference frames at full size and zoomed in. Check your own stills 
 ## Ink
 - **Clean, even, near-black.** About 3.5 px at 1080 wide for contours, 2 px for what is inside them (creases, folds, bags under eyes). Measured on the references; `Puppet(line=4)` and `pen.ink` give it by default. The rig and `pen.at(s=…)` keep the pen width at every scale: a close-up is not drawn with a marker.
 - **Closed, confident outlines** with short tapered ends. A little pressure, almost no wobble, no gaps: the hand-made feeling comes from the drawing (uneven shapes, ticks, folds), not from a shaky line.
-- **Many small marks inside.** Stubble as short dark-red ticks, pairs of lines on every knuckle, two or three fold lines wherever cloth pulls (armpit, elbow, button), a line across the brow.
+- **Selective interior lines.** Stubble as short dark-red ticks, pairs of lines on every knuckle, two or three fold lines wherever cloth pulls (armpit, elbow, button), a line across the brow.
 - Colours: `#140c10` (`INK`) for the line, dark red `#4d140a` (`FINE`) or `#6a1f33` for stubble and the finest marks.
 
 ## Colour
@@ -21,9 +21,18 @@ Use the original `examples/eiffel` as the baseline for brightness, tonal separat
 | hair | `#27408f` | a cool black hair swatch; use the actual hair colour as the starting point |
 | accent | one or two | a brick red, a mustard, a plaid |
 
+### Brighter palette for historical TikToks
+
+Use the colour separation in the [ticket reference study](ticket-study.md). Its desk shots use amber and red in the light against deep blue shadows; the factory switches to brighter cyan and yellow where the machinery carries the action. Take the lighting logic into a period-appropriate palette.
+
+1. Choose a cool base, a warm light colour and one saturated story accent. Reserve the strongest colour for the character's key gesture or the object that changes the story. Amber on brass, vermilion on dyed cloth and cobalt in cool shadows are useful starting points.
+2. Brighten the scene in the paint first. Lift face midtones while keeping makeup, eye whites and facial shadows distinct. Give textured shadows a clear hue and leave headroom for white paper and a brief glint. Keep background planes one step quieter than the subject.
+3. For this standard, use `Film(..., finish=Finish.vivid(seed=...))`. The preset applies a small midtone lift and roughly 8% more saturation in the picture before captions. Keep the scene-specific palette as the main control. Use `Finish.classic()` to compare against older renders.
+4. Before the full render, compare a wide, a face close-up and an evidence insert with the reference at phone size. Lower the local strength if warm skin turns orange, cobalt loses folds, or gold highlights merge with the yellow caption. Check the sky during playback for crawling speckles. Keep cheeks, cloth panels and open sky quiet.
+
 - **Lock the scene palette before drawing** and put representative colours in `film.cast(..., palette=…)`. Keep scene colours coherent and give each character one readable costume accent.
 - **Flat fills and a cool shadow band.** Use `puppet.lit` for the edges that turn away from the light and `grade` when the entire figure moves into shade. Keep the far hand a step deeper in the same skin palette. Check that the face, hair and cloth still hold texture in both light and shadow.
-- Eye whites are **lilac** (`LILAC`), never white.
+- Tint eye whites with the local light. Size the dark pupil so a side glance reads on a phone.
 - Hair, brows and moustaches are solid shapes with dark tick strokes inside (`pen.dashes(..., color=INK)`); whiskers and beards get a barbed edge.
 
 ## Texture: work small
@@ -37,7 +46,7 @@ Use the original `examples/eiffel` as the baseline for brightness, tonal separat
 | wood | plank seams, a few short grain marks, the odd knot | `pen.planks` |
 | plaster | sparse ticks and dots, one or two cracks | `pen.ticks`, `pen.dots`, `pen.crack` |
 
-No long hatching anywhere. If a surface is larger than a hand and has no marks, it looks like vector clip-art.
+Use these marks only where they describe a material or a change of plane. Leave open sky, skin and broad fabric panels clean. For distant clouds, draw an irregular silhouette with connected lobes and a wind direction. Keep the space behind the story object open. Anchor the horizon with smaller, lower-contrast shapes. Check furniture or shelter silhouettes at thumbnail size: a doorway needs a visible jamb or wall return; a bed needs a mattress seated on its frame.
 
 ## Light: two flat tones, hard edges
 - Shadow and light are **two palettes of the same drawing** split by a hard, usually diagonal edge: `pen.two_tone(draw, DARK, LIT, light_polygon)`.
@@ -72,7 +81,7 @@ What this still does not give: a low or high camera angle on a whole body, a fig
 - Every character has a silhouette you could pick out from across the room and one feature you remember (see `cast.md`).
 
 ## Finish
-`Finish()` runs on the whole frame: fine grain, a pixel of gate weave on twos, slight flicker, a little halation around the lights, uneven paint, a light vignette, rare dust. It should be felt, not noticed; on very pale pictures use `Finish(grain=0.06)`. The default clean digital Finish() keeps the original cel drawing but lowers artificial grain, flicker, halation and vignette and applies a modest SDR contrast/saturation grade. Use Finish.classic() for the untouched original finish; compare a wide shot and a close-up at phone size. Captions are not graded. The output remains 1080x1920, not native 4K. Look for detail in pale fabrics and sky highlights, clear eyes under hats, and tonal separation in dark coats. Captions are burned **after** the finish so the type stays crisp.
+Historical TikToks use `Finish.vivid()` with stable exposure, a mild vignette and clean colour fields. Grain, dust and paper overlays are off. Keep the original `Finish.classic()` for archival comparisons. Burn captions after the grade. Review a sky, face and dark costume at phone size in motion and in a paused frame.
 
 ## Captions
 Yellow (`#f2d81c`) chunks of 1–3 words in a geometric bold (Futura Bold when the system has it, otherwise the bundled Montserrat Black), about 64 px at 1080 wide, with a thin ink outline and a small drop shadow, at `y = 0.70`, with steady scale during each cue. Use an explicit line break for a short two-line opening; move one shot's captions with `cap_y=` only to keep them off a face or a hand.

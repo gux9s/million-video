@@ -13,7 +13,7 @@ All paths below are relative to this skill folder: `${CLAUDE_SKILL_DIR}` (in a p
 
 ## Required reference and motion test
 
-Open [Reference cut and character acting](references/reference-cut.md) before choosing an angle or drawing. Use the user's motion reference, or the bundled Eiffel opening for the original Kylo treatment. Render and review a ten-second test before full production. Cut on new action or information. Put readable eye, brow and jaw changes on the speech beats. Check the acting with sound off and inspect the frame strip.
+Open [Reference cut and character acting](references/reference-cut.md) before choosing an angle or drawing. Use the user's motion reference, or the bundled Eiffel opening for the original Kylo treatment. Render and review a ten-second test before full production. Cut on new action or information. Put readable eye, brow and jaw changes on the speech beats. Check the acting with sound off and inspect the frame strip. Use the [ticket reference study](references/ticket-study.md) for staging several distinct actions inside one composition. Default to an unusual documented historical fact and build the shot sequence around a person whose decision changes the outcome.
 
 ## TikTok production profile
 
@@ -54,7 +54,7 @@ A generated narrator reads at about 2.2 words a second with half-second pauses, 
 ### 3. Cast, sets and palette ✋
 Read `references/style.md`, `references/cast.md`, `references/sets.md`. For each historical lead, record likeness sources, recognizable traits and any uncertain or reconstructed details in `FACTS.md`. Preserve the person's recognizable silhouette and face while simplifying them into a cel caricature.
 
-Take the readable eyes and bold shape grouping from the Reporter study. Take one restrained accent from the Violetta study, such as a softly asymmetric shape or a small contrasting costume detail. Apply those principles to the individual rather than assigning the same glasses, beret, colours or gesture to every lead. Keep the original Eiffel rendering's balanced brightness, cool shadows, warm light and fine film texture. The studies are pictured in `assets/cast-design-studies.jpg`.
+Take the readable eyes and bold shape grouping from the Reporter study. Take one restrained accent from the Violetta study, such as a softly asymmetric shape or a small contrasting costume detail. Apply those principles to the individual rather than assigning the same glasses, beret, colours or gesture to every lead. Keep the original Eiffel contours. Draw sparse material marks and leave broad areas of paint clean. For new historical TikToks, give the paint brighter warm accents and richer cobalt shadows as specified under **Brighter palette for historical TikToks** in `references/style.md`. Start with `Finish.vivid()` and compare the close-up and prop insert on a phone-sized sheet. The studies are pictured in `assets/cast-design-studies.jpg`.
 
 Give each location a recognizable silhouette or construction detail from its place and period. Build depth with distinct horizon, middle and foreground layers. Use muted set swatches behind the acting, preserving the original face colours and the strongest local contrast for the action or prop the audience needs to read. Compare the Eiffel set study in `assets/paris-set-study.jpg`.
 

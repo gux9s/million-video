@@ -22,21 +22,37 @@ CLEAN_COLOR_MATRIX = (
 )
 
 
+# 1.08 saturation with luma held steady and a small lift in midtones.
+# The scene palette provides most of the colour separation.
+VIVID_COLOR_MATRIX = (
+    1.059362, -0.056644, -0.005718, 0, 0.016,
+    -0.016838, 1.019556, -0.005718, 0, 0.016,
+    -0.016838, -0.056644, 1.070482, 0, 0.016,
+    0, 0, 0, 1, 0,
+)
+
+
 class Finish:
     """Cel shot on film: fine grain, a little gate weave and flicker, soft halation around the lights,
     uneven paint, a light vignette, the odd speck of dust. Keep it quiet: it should be felt, not noticed."""
 
-    def __init__(self, grain=0.035, weave=0.0, flicker=0.004, bleed=0.0, paper=0.025, vignette=0.08, dust=0.02, seed="finish", clean_color=True):
+    def __init__(self, grain=0.035, weave=0.0, flicker=0.004, bleed=0.0, paper=0.025, vignette=0.08, dust=0.02, seed="finish", clean_color=True, *, color_matrix=CLEAN_COLOR_MATRIX):
         self.grain, self.weave, self.flicker, self.bleed = grain, weave, flicker, bleed
         self.paper, self.vignette, self.dust, self.seed = paper, vignette, dust, seed
         self._size = None
-        self.clean_color = clean_color
+        self.color_matrix = color_matrix if clean_color else None
 
     @classmethod
     def classic(cls, seed="finish"):
         """Original film finish for exact A/B comparison or a deliberately vintage episode."""
         return cls(grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06,
                    vignette=0.2, dust=0.12, seed=seed, clean_color=False)
+
+    @classmethod
+    def vivid(cls, seed="finish"):
+        """Brighter historical cel look with clean paint and a pre-caption grade."""
+        return cls(grain=0, flicker=0, bleed=0, paper=0, dust=0,
+                   vignette=0.075, seed=seed, color_matrix=VIVID_COLOR_MATRIX)
 
     def _setup(self, w, h):
         self._size = (w, h)
@@ -51,11 +67,11 @@ class Finish:
         self._paper = skia.Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]).copy())
 
     def apply(self, canvas, image, index, w, h):
-        if self._size != (w, h):
+        if (self.grain or self.paper) and self._size != (w, h):
             self._setup(w, h)
-        if self.clean_color:
+        if self.color_matrix is not None:
             grade = skia.Paint()
-            grade.setColorFilter(skia.ColorFilters.Matrix(list(CLEAN_COLOR_MATRIX)))
+            grade.setColorFilter(skia.ColorFilters.Matrix(list(self.color_matrix)))
             canvas.saveLayer(None, grade)
         two = index // 2
         r = Rand(self.seed, "weave", two)
@@ -99,7 +115,7 @@ class Finish:
                 for _ in range(d.i(1, 3)):
                     canvas.drawCircle(d.u(0, w), d.u(0, h), d.u(0.8, 2.2) * w / 1080.0, q)
 
-        if self.clean_color:
+        if self.color_matrix is not None:
             canvas.restore()
 
 
