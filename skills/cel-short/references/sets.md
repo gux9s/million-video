@@ -27,6 +27,14 @@ Where two layers meet (wall and floor), let the farther one run on behind the ne
 
 A window is a hole: draw the wall inside `with pen.cutout(WINDOW):` and put the sky layer behind it.
 
+## Put the location to work in the shot
+
+[Paris background study](../assets/paris-set-study.jpg)
+
+Start from an identifiable shape from the place and period. In the Eiffel example, the iron lattice and mansard roofline establish Paris. Use shaped clouds, a lighter distant skyline and a darker near row of roofs to separate the planes. Let the closest object frame the picture from an edge, away from the face and the object carrying the action.
+
+Assign the strongest local colour to the part of the picture the viewer needs next. On the Paris terrace, zinc and stone sit in muted blue-grey and warm limestone while the rust-coloured tower, cream sale tag and blue suit keep their contrast. Tune the set swatches directly and compare them alongside faces and captions on the same frames. Check at phone size that the horizon still has depth and the foreground hasn't covered the story beat.
+
 ## Light and shadow as two palettes
 Write the set's art once as `draw(pen, P)` taking a palette dict, then:
 ```python

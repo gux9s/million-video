@@ -48,6 +48,8 @@ Read `references/style.md`, `references/cast.md`, `references/sets.md`. For each
 
 Take the readable eyes and bold shape grouping from the Reporter study. Take one restrained accent from the Violetta study, such as a softly asymmetric shape or a small contrasting costume detail. Apply those principles to the individual rather than assigning the same glasses, beret, colours or gesture to every lead. Keep the original Eiffel rendering's balanced brightness, cool shadows, warm light and fine film texture. The studies are pictured in `assets/cast-design-studies.jpg`.
 
+Give each location a recognizable silhouette or construction detail from its place and period. Build depth with distinct horizon, middle and foreground layers. Use muted set swatches behind the acting, preserving the original face colours and the strongest local contrast for the action or prop the audience needs to read. Compare the Eiffel set study in `assets/paris-set-study.jpg`.
+
 Copy `examples/telegram/build.py` into the project as `build.py` and rewrite it for the cast, sets and local colours of this story. Then:
 ```bash
 uv run build.py cast        # out/cast.jpg: each lead's five head drawings + the palette
@@ -59,12 +61,14 @@ Read `references/acting.md`. Break the script into clauses: subject, expression,
 ```bash
 uv run build.py stills      # out/stills/*.png + out/sheet.jpg, prints QA lines
 ```
+Mark three images on the shot list: the anomaly that opens the story, the evidence that changes what a character decides, and the final visual answer. For the evidence, cut from the person’s eyeline to an insert and back to the consequence. In the Eiffel example, the sale tag starts the question and returns marked sold at the end. Use actual evidence when a claim rests on a document and identify any reconstruction in the production notes.
+
 Look at every still. Show `out/sheet.jpg` with the shot list and wait.
 
 ### 5. Render and check (QA is mandatory)
 ```bash
 uv run build.py pace                        # review long holds and possible cut points
-uv run build.py contact --first 3           # review opening frames at phone size
+uv run build.py contact --first 3 --phone   # opening storyboard with approximate phone UI guides
 uv run build.py animatic --first 6          # watch the opening with sound off
 uv run build.py animatic                    # timed low-resolution story preview
 uv run build.py render --half               # fast draft: check motion first
@@ -75,7 +79,7 @@ uv run build.py render --only shock,read    # after a fix: re-render just those 
 ```
 `render` prints the numbers the format lives on: mean and median shot length, opening hold, long plans with suggested cut times, movement (95 %+ of frames), sounds per 10 s (≈8), and warnings (a set layer that does not cover the frame, a caption sitting on a face or a hand, a shot that sits still). Fix everything it prints, then open the contact sheet and the strips of every key action. Run long renders in the background.
 
-In the first frame, show a subject and an action the viewer can recognize. If the first caption cue shows only setup words, group the opening sentence into two short lines and hold that cue until the next spoken beat. Leave room between the text, the face and the object that carries the action.
+In the first frame, show a subject and an action the viewer can recognize. If the first caption cue shows only setup words, group the opening sentence into two short lines and hold that cue until the next spoken beat. Leave room between the text, the face and the object that carries the action. In the phone contact sheet, review the title area, right control rail and lower description area. Inspect any flagged overlap and verify the actual placement in TikTok's preview because its interface varies.
 
 ### 6. Sound, last ✋
 Read `references/sound.md`.

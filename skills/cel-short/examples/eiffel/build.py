@@ -126,8 +126,13 @@ BARS = ([(760, -200), (960, -200), (330, 1700), (130, 1700)], [(1040, -200), (11
 
 def paris_layers(fr, *names):
     """Paris, with the far skyline and the foreground lamp a little out of focus."""
-    for n in names:
-        fr.layer(PARIS.layers[n], blur={"far": 2.5, "lamp": 4.0}.get(n, 0.0))
+    for name in names:
+        if name == "far":
+            fr.layer(PARIS.layers["horizon"], blur=3.0)
+        if name == "lamp":
+            fr.layer(PARIS.layers[name], blur=5.0, dx=65, alpha=.77)
+        else:
+            fr.layer(PARIS.layers[name], blur=1.6 if name == "far" else 0.0)
 
 
 def take(name):
@@ -210,8 +215,8 @@ def paris(fr):
     paris_layers(fr, "far", "tower", "roofs")
     with fr.on(6.0, "birds") as pen:
         flap = int(fr.t2 * 12) % 2
-        for i in range(7):
-            x, y = -80 + t * 300 + i * 74 + 30 * math.sin(i * 2.1), 760 - t * 90 + 56 * math.sin(i * 1.7) - i * 14
+        for i in range(4):
+            x, y = -80 + t * 240 + i * 63 + 24 * math.sin(i * 2.1), 760 - t * 90 + 56 * math.sin(i * 1.7) - i * 14
             pen.ink([(x - 15, y - (9 if flap else -4)), (x, y), (x + 15, y - (10 if flap else -5))], 3, "#2f4c84")
 
 

@@ -144,32 +144,64 @@ def cloud(pen, x, y, w, col="#fdeadb"):
     pen.ink(pts[:8], 2.6, "#a6aac9", 0.8, taper=(1, 1))
 
 
+def sky_ribbon(pen, x, y, width, height):
+    """Thin bands of paint over the sky, with the shaded edge broken by dry brush."""
+    top = [(x, y), (x + .16 * width, y - .21 * height),
+           (x + .35 * width, y - .78 * height), (x + .57 * width, y - height),
+           (x + .74 * width, y - .47 * height), (x + width, y - .34 * height)]
+    bottom = [(x + .79 * width, y + .17 * height), (x + .44 * width, y + .42 * height),
+              (x + .25 * width, y + .26 * height)]
+    paint = top + bottom
+    pen.fill(paint, "#a9b5cf", alpha=.50, jitter=.9)
+    pen.fill(top + [(x + .71 * width, y + .03 * height),
+                    (x + .39 * width, y + .11 * height)],
+             "#fff0da", alpha=.62, jitter=1.1)
+    pen.ticks(pen.fill(paint, "#b8bed2", alpha=.09), n=34, length=(8, 29),
+              w=1.4, angle=-7, spread=10, color="#eae2df", alpha=.56)
+
+
 @PARIS.layer("sky", box=BOX, depth=14.0)
 def paris_sky(pen):
-    pen.gradient(-300, -300, 1680, 2520, SKY_TOP, SKY_LOW)
-    pen.glow(210, 560, 520, "#ffeacd", 0.75)
-    pen.fill(ellipse(210, 560, 74), "#ffefd9", jitter=0.8)
-    for x, y, w in ((760, 330, 420), (120, 880, 300), (980, 800, 360), (420, 150, 260), (-120, 300, 340)):
-        cloud(pen, x, y, w)
-    for _ in range(7):                                             # a few birds
-        x, y, s = pen.rng.u(300, 1000), pen.rng.u(180, 700), pen.rng.u(9, 16)
-        pen.ink([(x - s, y - s * 0.5), (x, y), (x + s, y - s * 0.6)], 2.4, "#5973a8", 0.9)
+    pen.gradient(-300, -300, 1680, 2520, "#8ca7c4", "#ecd5cc")
+    pen.glow(200, 555, 325, "#ffe8c8", 0.30)
+    pen.fill(ellipse(200, 555, 64), "#f8e6ce", jitter=0.8)
+    for x, y, w, h in ((-345, 263, 850, 102), (652, 386, 773, 85),
+                       (-275, 840, 738, 75), (626, 899, 787, 88), (-305, 1040, 930, 42)):
+        sky_ribbon(pen, x, y, w, h)
+
+
+def skyline(pen, base, spread, color, roof, features):
+    x = -300
+    while x < 1380:
+        width = pen.rng.u(43, 107)
+        y = base - pen.rng.u(*spread)
+        pen.fill(rect(x, y, width + 1, base - y), color, smooth=False, jitter=.3)
+        pen.fill([(x, y), (x + width*.19, y - 21),
+                  (x + width*.76, y - 24), (x + width, y)], roof, smooth=False, jitter=.5)
+        for k in range(1, int(width // 17)):
+            pen.fill(rect(x + 13*k, y + 15, 4, 9), features, smooth=False, jitter=.3)
+        if pen.rng.chance(.36):
+            pen.fill(rect(x + width*.63, y - 35, 7, 18), roof, smooth=False, jitter=.3)
+        x += width
+
+
+@PARIS.layer("horizon", box=(-300, 930, 1380, 1760), depth=9.0, cover=False)
+def paris_horizon(pen):
+    skyline(pen, 1390, (200, 335), "#c3b9c3", "#a9abc2", "#acabc1")
+    dome = [(246, 1196), (252, 1079), (287, 1078), (295, 1019), (337, 979),
+            (375, 1019), (386, 1077), (418, 1077), (424, 1196)]
+    pen.fill(dome, "#a7adc7", jitter=.5)
+    pen.ink([(337, 980), (337, 953)], 3, "#a7adc7", taper=(0, 1))
 
 
 @PARIS.layer("far", box=(-300, 1000, 1380, 1760), depth=7.0, cover=False)
 def paris_far(pen):
-    pts, x = [(-300, 1760, 1), (-300, 1240, 1)], -300
-    while x < 1380:
-        w, top = pen.rng.u(50, 120), pen.rng.u(1180, 1260)
-        pts += [(x, top, 1), (x + w * 0.3, top - pen.rng.u(8, 30), 1), (x + w, top, 1)]
-        if pen.rng.chance(0.4):
-            pts += [(x + w, top - 26, 1), (x + w + 12, top - 26, 1), (x + w + 12, top, 1)]
-        x += w + pen.rng.u(4, 20)
-    pen.fill(pts + [(1380, 1240, 1), (1380, 1760, 1)], "#aab7d8", smooth=False, jitter=0.6)
-    dome = [(140, 1210), (150, 1140), (200, 1096), (250, 1140), (260, 1210)]            # one dome on the skyline
-    pen.fill(dome, "#aab7d8", jitter=0.6)
-    pen.ink([(200, 1096), (200, 1060)], 3, "#aab7d8", taper=(0, 1))
-    pen.ticks(rect(-300, 1250, 1680, 300), density=0.35, length=(6, 12), w=2, angle=90, spread=3, color="#8c9ec8", alpha=0.9)
+    skyline(pen, 1545, (245, 400), "#a5adc4", "#8d9ab9", "#8c9bbb")
+    for x, y, rx, ry in ((-190, 1320, 117, 67), (18, 1380, 127, 86), (405, 1410, 97, 88),
+                         (732, 1363, 106, 71), (1120, 1330, 172, 117), (1301, 1355, 147, 86)):
+        for dx, dy, size in ((-34, 12, .83), (0, -23, 1), (44, 13, .78)):
+            pen.fill(ellipse(x + dx, y + dy, rx * size, ry * size),
+                     "#929faf", jitter=4.2)
 
 
 TOWER_X, TOWER_BASE, TOWER_H = 600, 1420, 1220
@@ -181,8 +213,8 @@ def paris_tower(pen):
     pen.shape([(600, 206), (600, 180), (648, 186), (640, 200), (650, 214)], BRICK, 2.4, breaks=0)     # a flag at the tip
 
 
-ROOF_SH = dict(stone="#5c77ad", zinc="#2f4c84", win="#1f3560", shut="#39558f", pot="#354578", trim="#2f4c84")
-ROOF_LIT = dict(stone="#f9dcc0", zinc="#8fa6d6", win="#39558f", shut=BRICK, pot="#d9704c", trim="#e0b088")
+ROOF_SH = dict(stone="#7889a1", zinc="#576b90", win="#4b5c7d", shut="#62758e", pot="#596581", trim="#62748e")
+ROOF_LIT = dict(stone="#e8ceb3", zinc="#8f9eb7", win="#586984", shut="#a47166", pot="#ae7967", trim="#ceb194")
 
 
 def roofs_art(pen, P):

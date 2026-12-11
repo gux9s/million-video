@@ -15,6 +15,39 @@ from .stage import Frame
 
 WHIPS = ("whip", "whip-l", "whip-r", "whip-u", "whip-d", "zoom")
 
+# Approximate portrait UI, for review only. Actual app overlays vary.
+PHONE_OVERLAYS = (
+    (0.0, 0.0, 1.0, 0.10),
+    (0.84, 0.38, 1.0, 0.80),
+    (0.0, 0.80, 1.0, 1.0),
+)
+
+
+def _phone_overlay_rects(w, h):
+    return [(left*w, top*h, right*w, bottom*h)
+            for left, top, right, bottom in PHONE_OVERLAYS]
+
+
+def _hits_phone_overlay(rect, zones):
+    left, top, right, bottom = rect
+    return any(left < x1 and right > x0 and top < y1 and bottom > y0
+               for x0, y0, x1, y1 in zones)
+
+
+def _phone_preview(img):
+    w, h = img.width(), img.height()
+    surface = skia.Surface(w, h)
+    canvas = surface.getCanvas()
+    canvas.drawImage(img, 0, 0)
+    shade = skia.Paint(Color=skia.Color(17, 26, 43, 110))
+    edge = skia.Paint(Color=skia.Color(244, 202, 117, 200),
+                      Style=skia.Paint.kStroke_Style, StrokeWidth=max(1, w / 270))
+    for coords in _phone_overlay_rects(w, h):
+        board = skia.Rect.MakeLTRB(*coords)
+        canvas.drawRect(board, shade)
+        canvas.drawRect(board, edge)
+    return surface.makeImageSnapshot()
+
 
 def raw_pixel_format():
     """FFmpeg format for the native byte order returned by skia.Surface snapshots."""
@@ -179,6 +212,8 @@ class Film:
                                "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
         n, moving, prev, sh = self.nframes(i), 0, None, self.shots[i]
         gaps, over = {}, {}
+        phone_zones = _phone_overlay_rects(W, H) if W * 16 == H * 9 else ()
+        phone_hits = 0
         for f in range(n):
             img, fr, raw, rect = self.frame(i, f, w / W)
             ff.stdin.write(img.tobytes())
@@ -189,6 +224,7 @@ class Film:
             for msg, gap in fr.warnings:
                 gaps[msg] = max(gaps.get(msg, 0.0), gap)
             if rect:
+                phone_hits += _hits_phone_overlay(rect, phone_zones)
                 for name in _covered(rect, fr.boxes):
                     over[name] = over.get(name, 0) + 1
         ff.stdin.close()
@@ -196,6 +232,8 @@ class Film:
             raise SystemExit("ffmpeg failed on shot " + sh.name)
         warns = ["%s (up to %.0f px)" % (m, g) for m, g in gaps.items()]
         warns += ["caption sits on %s for %d frames: move cap_y for this shot or reframe" % (k, v) for k, v in over.items() if v >= 5]
+        if phone_hits:
+            warns.append(f"caption enters the phone UI guide for {phone_hits} frames: review with contact --phone")
         info = {"shot": sh.name, "frames": n, "moving": moving, "warnings": warns}
         with open(path.replace(".mp4", ".json"), "w") as fh:
             json.dump(info, fh)
@@ -397,19 +435,28 @@ class Film:
         print("plate ->", p)
         return p
 
-    def contact(self, every=0.5, scale=0.5, first=None):
+    def contact(self, every=0.5, scale=0.5, first=None, phone=False):
         """Sample the whole film or just the opening on a contact sheet."""
         if not np.isfinite(every) or every <= 0 or not self.shots:
             raise SystemExit("contact needs a positive sampling interval and at least one shot")
         if first is not None and (not np.isfinite(first) or first <= 0):
             raise SystemExit("--first needs a positive duration in seconds")
         cells, T = [], 0.0
+        zones = _phone_overlay_rects(*self.size)
         end = self.duration if first is None else min(self.duration, first)
         while T < end:
             i, f = self.at(T)
-            cells.append((self.frame(i, f, scale)[0], "%.1fs %s" % (T, self.shots[i].name)))
+            img, _, _, rect = self.frame(i, f, scale)
+            actual_time = (self.start(i) + f) / self.fps
+            label = f"{actual_time:.2f}s {self.shots[i].name}"
+            if phone:
+                img = _phone_preview(img)
+                if rect and _hits_phone_overlay(rect, zones):
+                    print(f"Phone preview: caption overlaps UI guide at {actual_time:.2f}s ({self.shots[i].name})")
+            cells.append((img, label))
             T += every
-        name = "contact.jpg" if first is None else "contact-opening.jpg"
+        name = "contact" if first is None else "contact-opening"
+        name += "-phone.jpg" if phone else ".jpg"
         os.makedirs(self.out, exist_ok=True)
         print("contact sheet ->", self._sheet(cells, os.path.join(self.out, name), cols=6, tw=270))
 
@@ -446,7 +493,7 @@ class Film:
         elif cmd == "stills":
             self.stills()
         elif cmd == "contact":
-            self.contact(opt("--every", 0.5, float), first=opt("--first", None, float))
+            self.contact(opt("--every", 0.5, float), first=opt("--first", None, float), phone="--phone" in a)
         elif cmd == "strip":
             self.strip(a[0], opt("--from", None, float), opt("--to", None, float), opt("--step", None, float))
         elif cmd == "plate":
@@ -468,7 +515,7 @@ class Film:
             self.write_meta()
             print("wrote events.json and captions.srt in", self.out)
         else:
-            raise SystemExit("usage: build.py cast | stills | contact [--every s] [--first s] | strip <shot> [--from s --to s --step s] | frame <t> | "
+            raise SystemExit("usage: build.py cast | stills | contact [--every s] [--first s] [--phone] | strip <shot> [--from s --to s --step s] | frame <t> | "
                              "plate <shot> [--at s] | animatic [--first seconds] [--voice file] | "
                              "render [--half] [--only a,b] [--workers n] | pace | qa | meta")
 
