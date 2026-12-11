@@ -50,6 +50,12 @@ Hands: one lit, one shaded; padded joints, knuckle bumps, crease marks, short na
 - Every prop the script names is drawn in the same ink. One glint per lamp, coin or blade.
 
 5. SHOTS
+Step through the opening of my reference. Write the cut times, framing and exactly how the face or gesture
+changes on each beat. Use the older Kylo Eiffel opening if working in the repo without a new clip.
+First cut around 0.6–1.2 seconds. Put a character in action in frame one. Cut from an eyeline to an object
+and back to a visible human reaction. Give that reaction independent eye, brow and jaw poses.
+Render a ten-second motion test before the full episode. Compare with the reference muted, then with narration.
+Check frame strips for a real pose change and redo an opening that feels like a moving slideshow.
 For each clause: subject, expression, body action, camera move. If nobody could act the line out, rewrite it.
 Cycle close-up, wide, prop insert, reaction; change framing every shot; a second character reacts in one shot of
 four; go wide enough to see the hands when they act. Aim for 1–2 seconds per exposition shot, short inserts on revealing objects and 2–3 seconds for a payoff. Cut on the spoken cause or consequence. Introduce a new action about every
