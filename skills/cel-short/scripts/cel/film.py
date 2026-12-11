@@ -208,8 +208,10 @@ class Film:
         os.makedirs(os.path.join(self.out, "shots"), exist_ok=True)
         path = self._shot_path(i)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", raw_pixel_format(), "-s", "%dx%d" % (w, h),
-                               "-r", str(self.fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
-                               "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
+                               "-r", str(self.fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-maxrate", "18M", "-bufsize", "36M", "-g", str(self.fps * 2),
+                               "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                               "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+                               "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
         n, moving, prev, sh = self.nframes(i), 0, None, self.shots[i]
         gaps, over = {}, {}
         phone_zones = _phone_overlay_rects(W, H) if W * 16 == H * 9 else ()

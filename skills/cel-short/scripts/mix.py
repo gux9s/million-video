@@ -5,7 +5,7 @@
 """Sound comes last: put the voice, one sound per event and the music under the finished picture.
 
   uv run mix.py --video out/video.mp4 --events out/events.json --out final.mp4 \
-        [--voice voice.wav] [--sfx sfx/] [--music music.mp3] [--sfx-db -8] [--music-db -21] [--lufs -14]
+        [--voice voice.wav] [--sfx sfx/] [--music music.mp3] [--sfx-db -8] [--music-under 18] [--lufs -14]
 
 Where each event's sound comes from, in order:
   1. sfx/manifest.json written by `eleven.py sfx` (event name -> file);
@@ -167,9 +167,9 @@ def main():
     ap.add_argument("--sfx")
     ap.add_argument("--music")
     ap.add_argument("--sfx-db", type=float, default=-8.0, help="peak of every effect, dBFS before the final normalize")
-    ap.add_argument("--under", type=float, default=7.0, help="an effect's loudest moment sits at least this far under the speech, dB")
+    ap.add_argument("--under", type=float, default=9.0, help="an effect's loudest moment sits at least this far under the speech, dB")
     ap.add_argument("--bed-under", type=float, default=20.0, help="room tone and other beds: dB under the speech")
-    ap.add_argument("--music-under", type=float, default=15.0, help="music: dB under the speech (the voice ducks it further)")
+    ap.add_argument("--music-under", type=float, default=18.0, help="music: dB under the speech (the voice ducks it further)")
     ap.add_argument("--lufs", type=float, default=None)
     a = ap.parse_args()
 
@@ -233,9 +233,9 @@ def main():
     if not got:
         raise SystemExit("could not measure the mix:\n" + probe[-800:])
     gain = lufs - float(got[-1])
-    fc.append(f"[pre]volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled[a]")
+    fc.append(f"[pre]volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.79:level=disabled,aresample=48000[a]")
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-c:v", "copy",
-           "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", "-movflags", "+faststart", a.out]
+           "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-t", f"{dur:.3f}", "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
     print(f"{a.out}: {len(events)} sounds ({used['generated']} generated, {used['pack']} from the pack, {used['synth']} synthesized stand-ins)"
           + (", voice" if a.voice else ", no voice") + (", music" if a.music else ", no music"))

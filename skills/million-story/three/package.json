@@ -1,0 +1,12 @@
+{
+  "name": "million-flat-stage",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "playwright": "1.49.1"
+  }
+}

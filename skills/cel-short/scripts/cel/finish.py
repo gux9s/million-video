@@ -12,14 +12,31 @@ from .rig import SAMPLING
 FONT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "fonts", "Montserrat-Black.ttf"))
 
 
+# Clean SDR grade in sRGB code values; applied to artwork before captions.
+# 1.05 contrast, 1.03 saturation, modest midtone lift. Alpha unchanged.
+CLEAN_COLOR_MATRIX = (
+    1.0748031, -0.0225288, -0.0022743, 0, -0.015,
+    -0.0066969, 1.0589712, -0.0022743, 0, -0.015,
+    -0.0066969, -0.0225288, 1.0792257, 0, -0.015,
+    0, 0, 0, 1, 0,
+)
+
+
 class Finish:
     """Cel shot on film: fine grain, a little gate weave and flicker, soft halation around the lights,
     uneven paint, a light vignette, the odd speck of dust. Keep it quiet: it should be felt, not noticed."""
 
-    def __init__(self, grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06, vignette=0.2, dust=0.12, seed="finish"):
+    def __init__(self, grain=0.035, weave=0.0, flicker=0.004, bleed=0.0, paper=0.025, vignette=0.08, dust=0.02, seed="finish", clean_color=True):
         self.grain, self.weave, self.flicker, self.bleed = grain, weave, flicker, bleed
         self.paper, self.vignette, self.dust, self.seed = paper, vignette, dust, seed
         self._size = None
+        self.clean_color = clean_color
+
+    @classmethod
+    def classic(cls, seed="finish"):
+        """Original film finish for exact A/B comparison or a deliberately vintage episode."""
+        return cls(grain=0.09, weave=0.7, flicker=0.012, bleed=0.10, paper=0.06,
+                   vignette=0.2, dust=0.12, seed=seed, clean_color=False)
 
     def _setup(self, w, h):
         self._size = (w, h)
@@ -36,6 +53,10 @@ class Finish:
     def apply(self, canvas, image, index, w, h):
         if self._size != (w, h):
             self._setup(w, h)
+        if self.clean_color:
+            grade = skia.Paint()
+            grade.setColorFilter(skia.ColorFilters.Matrix(list(CLEAN_COLOR_MATRIX)))
+            canvas.saveLayer(None, grade)
         two = index // 2
         r = Rand(self.seed, "weave", two)
         dx, dy = r.n(self.weave * w / 1080.0), r.n(self.weave * w / 1080.0)
@@ -77,6 +98,9 @@ class Finish:
                 q = skia.Paint(AntiAlias=True, Color=rgba("#170b08", 0.5))
                 for _ in range(d.i(1, 3)):
                     canvas.drawCircle(d.u(0, w), d.u(0, h), d.u(0.8, 2.2) * w / 1080.0, q)
+
+        if self.clean_color:
+            canvas.restore()
 
 
 def chunk_words(words, max_words=4, max_chars=18, pause=0.55, hold=0.8, min_read=0.48):

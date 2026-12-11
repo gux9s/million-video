@@ -49,10 +49,12 @@ Describe mood, instruments and tempo for this story (banjo and washboard for a f
 uv run scripts/mix.py --video out/video.mp4 --events out/events.json \
     --voice voice.wav --sfx sfx/ --music music.mp3 --out final.mp4
 ```
-Levels are measured, not guessed: the voice is compressed and on top; every effect peaks at −8 dB and a sustained one (a sting, a whoosh) is pulled down until its loudest moment sits 7 dB under the speech; beds sit 20 dB under it, music 15 dB under and ducked by the voice on top of that; loudness −14 LUFS with voice (−19 without). Flags: `--sfx-db`, `--under`, `--bed-under`, `--music-under`, `--lufs`. Listen once at full speed before handing over.
+Levels are measured, not guessed: the voice is compressed and on top; every effect peaks at −8 dB and a sustained one (a sting, a whoosh) is pulled down until its loudest moment sits 9 dB under the speech; beds sit 20 dB under it, music 18 dB under and ducked by the voice on top of that; loudness −14 LUFS with voice (−19 without). Flags: `--sfx-db`, `--under`, `--bed-under`, `--music-under`, `--lufs`. Listen once at full speed before handing over.
 
 `eleven.py sfx` cuts the silence ElevenLabs leaves in front of a generated sound (up to a second), so a sound placed on a frame is heard on that frame. Trim the files of a sound pack the same way if they start late.
 
 ## Credits and spending
 - Tell the user what you are about to generate (voice length, number of sounds, seconds of music) before the first ElevenLabs call in a project.
 - ElevenLabs output on the free plan is non-commercial; a monetized channel needs a paid plan.
+
+For TikTok delivery, follow [TIKTOK.md](../../million-story/TIKTOK.md): select music by mood, verified fresh regional evidence and usable rights. Local music is optional; in-app-only sounds stay out of the exported MP4. Check encoded true peak and integrated loudness before upload.
