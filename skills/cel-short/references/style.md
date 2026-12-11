@@ -25,6 +25,8 @@ Use the original `examples/eiffel` as the baseline for brightness, tonal separat
 
 Use the colour separation in the [ticket reference study](ticket-study.md). Its desk shots use amber and red in the light against deep blue shadows; the factory switches to brighter cyan and yellow where the machinery carries the action. Take the lighting logic into a period-appropriate palette.
 
+For a supplied colour reference, sample the actual background from a matching setting. In the ticket study, the storefront at 7.13–7.55 s moves from violet-blue glass (#6d6ead) through muted mauve (#937d97) to amber (#da8b45), with plum shadows (#583e51). The Franklin example uses those colours for sky, horizon and rooftops. Sample a different setting for a different scene.
+
 1. Choose a cool base, a warm light colour and one saturated story accent. Reserve the strongest colour for the character's key gesture or the object that changes the story. Amber on brass, vermilion on dyed cloth and cobalt in cool shadows are useful starting points.
 2. Brighten the scene in the paint first. Lift face midtones while keeping makeup, eye whites and facial shadows distinct. Give textured shadows a clear hue and leave headroom for white paper and a brief glint. Keep background planes one step quieter than the subject.
 3. For this standard, use `Film(..., finish=Finish.vivid(seed=...))`. The preset applies a small midtone lift and roughly 8% more saturation in the picture before captions. Keep the scene-specific palette as the main control. Use `Finish.classic()` to compare against older renders.

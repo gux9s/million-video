@@ -15,7 +15,7 @@ from cel import Film, Finish, Puppet, Set, ellipse, rect, snap
 sys.path.insert(0, str(HERE.parent / "eiffel"))
 import art as kylo
 
-film = Film(out=str(HERE / "out" / "clean-storm"), seed="philadelphia-1752", whoosh=False, finish=Finish.vivid(seed="philadelphia-1752"))
+film = Film(out=str(HERE / "out" / "amber-storm"), seed="philadelphia-1752", whoosh=False, finish=Finish.vivid(seed="philadelphia-1752"))
 INK, BLUE, CLOUD, LILAC = "#211a31", "#223b80", "#4965a3", "#b0c1e0"
 GOLD, CREAM, SKIN, SHADE = "#f6bb56", "#f9e3b9", "#e7a282", "#b9666c"
 HAIR, COAT, RED = "#c5b9ab", "#444d77", "#d3573d"
@@ -35,9 +35,9 @@ def line(p, pts, w=4, c=INK):
 @storm.layer("sky", box=(-360, -400, 1440, 2260), depth=2)
 def sky(p):
     night = skia.GradientShader.MakeLinear(
-        [(150, -250), (780, 1740)],
-        [skia.ColorSetRGB(*rgb) for rgb in [(34, 52, 94), (79, 116, 159), (249, 191, 131)]],
-        [0, .62, 1])
+        [(240, 90), (640, 1530)],
+        [skia.ColorSetRGB(*rgb) for rgb in [(109, 110, 173), (147, 125, 151), (218, 139, 69)]],
+        [0, .46, 1])
     p.c.drawRect(skia.Rect.MakeLTRB(-360, -400, 1440, 2260), skia.Paint(Shader=night))
     # One advancing cloud front with a low trailing edge leaves clear sky around the kite.
     cloud = skia.Path()
@@ -50,31 +50,31 @@ def sky(p):
     cloud.cubicTo(390, 285, 340, 434, 178, 412)
     cloud.cubicTo(48, 390, -63, 512, -360, 540)
     cloud.close()
-    p.fill(cloud, "#33476d")
+    p.fill(cloud, "#5a5a9e")
     # Distant brick rooftops and chimneys give the horizon scale.
     p.fill([(-360, 1580), (90, 1460), (277, 1532), (575, 1442), (887, 1510),
-            (1270, 1420), (1440, 1470), (1440, 2260), (-360, 2260)], "#657988")
+            (1270, 1420), (1440, 1470), (1440, 2260), (-360, 2260)], "#94778a")
     for x, y, w in [(-260, 1630, 540), (228, 1720, 360), (650, 1685, 460), (1070, 1650, 350)]:
         pts = [(x, y), (x+w*.48, y-110), (x+w*.7, y-63), (x+w*.7, y-122),
                (x+w*.77, y-122), (x+w*.77, y-50), (x+w, y), (x+w, 2260), (x, 2260)]
-        p.fill(pts, "#405368", smooth=False, jitter=0)
+        p.fill(pts, "#583e51", smooth=False, jitter=0)
         for dx in (.32, .62):
-            p.fill(rect(x+w*dx, y+64, 13, 30), "#dbad77", smooth=False, jitter=0)
+            p.fill(rect(x+w*dx, y+64, 13, 30), "#f2b67b", smooth=False, jitter=0)
 
 
 def shelter(p):
     # A cropped masonry doorway at frame left, open toward the weather.
-    p.fill([(-200, -200), (93, -200), (93, 2180), (-200, 2180)], "#705448", smooth=False)
-    p.fill([(93, -200), (119, -200), (119, 2180), (93, 2180)], "#b78660", smooth=False)
+    p.fill([(-200, -200), (93, -200), (93, 2180), (-200, 2180)], "#733818", smooth=False)
+    p.fill([(93, -200), (119, -200), (119, 2180), (93, 2180)], "#d49341", smooth=False)
     for y in range(60, 2010, 150):
-        line(p, [(-52, y), (90, y+2)], 3, "#584749")
+        line(p, [(-52, y), (90, y+2)], 3, "#583e51")
 
 
 def gust(p, t):
     for i in range(9):
         x = (97 * i - t * (140 + i % 4 * 17)) % 1280 - 92
         y = (247 * i + t * (410 + i % 5 * 30)) % 1420 + 330
-        line(p, [(x, y), (x - 24, y + 67)], 2, "#8292ae")
+        line(p, [(x, y), (x - 24, y + 67)], 2, "#bba2b0")
 
 
 def kite(p, x, y, s, t):
@@ -164,8 +164,13 @@ def key(p, x, y, s, t):
     with p.at(x, y, s=s, rot=-13 + 13 * math.sin(t * 12)):
         poly(p, [(-19, -31), (22, -31), (22, 147), (54, 147), (54, 172),
                  (22, 172), (22, 191), (-18, 191)], GOLD)
-        p.shape(ellipse(0, -65, 64, 54), GOLD, w=5)
-        p.shape(ellipse(0, -65, 31, 25), BLUE, w=3)
+        ring = skia.Path()
+        ring.setFillType(skia.PathFillType.kEvenOdd)
+        ring.addOval(skia.Rect.MakeLTRB(-64, -119, 64, -11))
+        ring.addOval(skia.Rect.MakeLTRB(-31, -90, 31, -40))
+        p.fill(ring, GOLD)
+        for rx, ry in ((64, 54), (31, 25)):
+            p.ink(ellipse(0, -65, rx, ry), 4, closed=True)
         line(p, [(-8, -8), (-7, 161)], 4, CREAM)
         p.ticks(rect(-16, 15, 33, 134), n=4, color="#a16952", angle=79, w=1.3, length=(3, 8))
 
