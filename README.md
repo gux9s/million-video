@@ -20,7 +20,7 @@
 
 ## Профиль TikTok
 
-[Правила экспорта, звука, safe zone и публикации](skills/million-story/TIKTOK.md). Подбор музыки из проверенных кандидатов: `python3 skills/million-story/sound_select.py sound_candidates.json --duration 70 --out sound_plan.json`. Финальная проверка: `python3 skills/cel-short/scripts/check_tiktok.py final.mp4 --strict --audio-qc`. Настройки проекта, не гарантия рекомендаций TikTok. 
+[Правила экспорта, звука, safe zone и публикации](skills/million-story/TIKTOK.md). Подбор музыки из проверенных кандидатов: `python3 skills/million-story/sound_select.py sound_candidates.json --duration 70 --out sound_plan.json`. Финальная проверка: `python3 skills/cel-short/scripts/check_tiktok.py final.mp4 --strict --audio-qc`. Настройки проекта, не гарантия рекомендаций TikTok.
 
 ## Оригинальный режим Kylo Cel TikTok
 
